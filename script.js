@@ -1,251 +1,83 @@
-const tg = window.Telegram ? window.Telegram.WebApp : null;
-if (tg && tg.expand) tg.expand();
-
-const RANKS = [
-    { lvl: 1, name: "Стажёр", xp: 100, skin: "🧪" },
-    { lvl: 2, name: "Лаборант", xp: 500, skin: "🧪" },
-    { lvl: 3, name: "Химик-технолог", xp: 2000, skin: "⚗️" },
-    { lvl: 4, name: "Главный синтезатор", xp: 8000, skin: "⚗️" },
-    { lvl: 5, name: "Гений генетики", xp: 25000, skin: "🧬" },
-    { lvl: 6, name: "Повелитель атомов", xp: 100000, skin: "☢️" }
-];
-
-const UPGRADES = [
-    { id: "pipette", name: "Точная пипетка", icon: "💧", type: "click", baseCost: 20, power: 1, desc: "+1 🧪 за клик" },
-    { id: "burner", name: "Спиртовая горелка", icon: "🔥", type: "auto", baseCost: 50, power: 2, desc: "+2 🧪 в секунду" },
-    { id: "centrifuge", name: "Центрифуга", icon: "🌀", type: "auto", baseCost: 250, power: 10, desc: "+10 🧪 в секунду" },
-    { id: "cryo", name: "Крио-камера", icon: "❄️", type: "auto", baseCost: 1200, power: 45, desc: "+45 🧪 в секунду" },
-    { id: "collider", name: "Мини-коллайдер", icon: "⚛️", type: "auto", baseCost: 6000, power: 220, desc: "+220 🧪 в секунду" }
-];
-
-const QUESTS = [
-    { id: "q1", name: "Первый синтез", desc: "Накопить 100 капель", target: 100, reward: 150, type: "total" },
-    { id: "q2", name: "Юный химик", desc: "Сделать 100 кликов по колбе", target: 100, reward: 300, type: "clicks" },
-    { id: "q3", name: "Автоматизация", desc: "Достичь 20 🧪 в секунду", target: 20, reward: 1000, type: "cps" },
-    { id: "q4", name: "Научный прорыв", desc: "Накопить 10 000 капель", target: 10000, reward: 5000, type: "total" }
-];
-
-let state = JSON.parse(localStorage.getItem('taplab_save_v1')) || {
-    balance: 0,
-    totalEarned: 0,
-    totalClicks: 0,
-    xp: 0,
-    energy: 100,
-    maxEnergy: 100,
-    levels: { pipette: 0, burner: 0, centrifuge: 0, cryo: 0, collider: 0 },
-    claimedQuests: [],
-    lastOnline: Date.now()
-};
-
-let boostMultiplier = 1;
-let boostTimer = 0;
-
-function getClickPower() {
-    return (1 + state.levels.pipette) * boostMultiplier;
+* { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+body {
+    margin: 0; padding: 10px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+    color: #e0f7fa; display: flex; flex-direction: column; justify-content: space-between;
+    height: 100vh; overflow: hidden; position: relative;
 }
-
-function getCPS() {
-    let base = 0;
-    UPGRADES.forEach(u => {
-        if (u.type === "auto") base += state.levels[u.id] * u.power;
-    });
-    return base * boostMultiplier;
+.stars-bg {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0;
+    background-image: radial-gradient(1.5px 1.5px at 20px 30px, #ffffff, rgba(0,0,0,0)),
+                      radial-gradient(2px 2px at 80px 120px, #80d8ff, rgba(0,0,0,0)),
+                      radial-gradient(1px 1px at 160px 60px, #ffffff, rgba(0,0,0,0)),
+                      radial-gradient(2px 2px at 240px 190px, #ea80fc, rgba(0,0,0,0));
+    background-size: 280px 280px; animation: starDrift 40s linear infinite;
 }
-
-function checkOfflineIncome() {
-    const now = Date.now();
-    const diffSec = Math.floor((now - state.lastOnline) / 1000);
-    const cps = getCPS();
-    if (diffSec > 10 && cps > 0) {
-        const maxOfflineSec = Math.min(diffSec, 3600 * 3);
-        const earned = maxOfflineSec * cps;
-        state.balance += earned;
-        state.totalEarned += earned;
-        alert(`🧪 Пока вас не было, лаборатория синтезировала +${formatNum(earned)} капель!`);
-    }
-    state.lastOnline = now;
-}
-
-function formatNum(n) {
-    n = Math.floor(n);
-    if (n >= 1000000) return (n / 1000000).toFixed(2) + "M";
-    if (n >= 10000) return (n / 1000).toFixed(1) + "K";
-    return n;
-}
-
-function getUpgradeCost(u) {
-    return Math.floor(u.baseCost * Math.pow(1.45, state.levels[u.id]));
-}
-
-function getCurrentRank() {
-    for (let i = RANKS.length - 1; i >= 0; i--) {
-        if (state.xp >= (i === 0 ? 0 : RANKS[i - 1].xp)) return RANKS[i];
-    }
-    return RANKS[0];
-}
-
-function updateUI() {
-    const rank = getCurrentRank();
-    document.getElementById('rank-name').innerText = `🔬 Ур. ${rank.lvl}: ${rank.name}`;
-    document.getElementById('flask-skin').innerText = rank.skin;
-
-    const prevXp = rank.lvl === 1 ? 0 : RANKS[rank.lvl - 2].xp;
-    const progress = Math.min(100, Math.max(0, ((state.xp - prevXp) / (rank.xp - prevXp)) * 100));
-    document.getElementById('xp-fill').style.width = progress + "%";
-    document.getElementById('xp-text').innerText = `${formatNum(state.xp)} / ${formatNum(rank.xp)} XP`;
-
-    document.getElementById('balance').innerText = formatNum(state.balance);
-    document.getElementById('cps').innerText = formatNum(getCPS());
-    document.getElementById('click-val').innerText = formatNum(getClickPower());
-
-    document.getElementById('energy').innerText = Math.floor(state.energy);
-    document.getElementById('max-energy').innerText = state.maxEnergy;
-    document.getElementById('energy-fill').style.width = (state.energy / state.maxEnergy * 100) + "%";
-
-    renderShop();
-    renderQuests();
-
-    state.lastOnline = Date.now();
-    localStorage.setItem('taplab_save_v1', JSON.stringify(state));
-}
-
-function renderShop() {
-    const container = document.getElementById('shop-list');
-    container.innerHTML = '';
-    UPGRADES.forEach(u => {
-        const cost = getUpgradeCost(u);
-        const canBuy = state.balance >= cost;
-        const div = document.createElement('div');
-        div.className = 'card-item';
-        div.innerHTML = `
-            <div class="item-left">
-                <div class="item-emoji">${u.icon}</div>
-                <div>
-                    <div class="item-name">${u.name} <span style="color:#00e676">[Ур. ${state.levels[u.id]}]</span></div>
-                    <div class="item-desc">${u.desc}</div>
-                </div>
-            </div>
-            <div class="buy-badge ${canBuy ? '' : 'locked'}">${formatNum(cost)} 🧪</div>
-        `;
-        div.onclick = () => {
-            if (state.balance >= cost) {
-                state.balance -= cost;
-                state.levels[u.id]++;
-                state.xp += 15;
-                if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-                updateUI();
-            }
-        };
-        container.appendChild(div);
-    });
-}
-
-function renderQuests() {
-    const container = document.getElementById('quests-list');
-    container.innerHTML = '';
-    QUESTS.forEach(q => {
-        const claimed = state.claimedQuests.includes(q.id);
-        let val = 0;
-        if (q.type === "total") val = state.totalEarned;
-        if (q.type === "clicks") val = state.totalClicks;
-        if (q.type === "cps") val = getCPS();
-
-        const ready = val >= q.target && !claimed;
-        const div = document.createElement('div');
-        div.className = 'card-item';
-        div.innerHTML = `
-            <div class="item-left">
-                <div class="item-emoji">${claimed ? '✅' : '🏆'}</div>
-                <div>
-                    <div class="item-name">${q.name}</div>
-                    <div class="item-desc">${q.desc} (${formatNum(Math.min(val, q.target))}/${formatNum(q.target)})</div>
-                </div>
-            </div>
-            <div class="buy-badge ${claimed ? 'done' : (ready ? '' : 'locked')}">
-                ${claimed ? 'Получено' : '+' + formatNum(q.reward) + ' 🧪'}
-            </div>
-        `;
-        div.onclick = () => {
-            if (ready) {
-                state.claimedQuests.push(q.id);
-                state.balance += q.reward;
-                state.xp += 50;
-                if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-                updateUI();
-            }
-        };
-        container.appendChild(div);
-    });
-}
-
-document.getElementById('main-flask').addEventListener('pointerdown', (e) => {
-    if (state.energy >= 1) {
-        const gain = getClickPower();
-        state.balance += gain;
-        state.totalEarned += gain;
-        state.totalClicks++;
-        state.xp += 1;
-        state.energy -= 1;
-
-        if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-        spawnFloat(e.clientX, e.clientY, `+${gain}`);
-        updateUI();
-    } else {
-        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
-    }
-});
-
-function spawnFloat(x, y, text) {
-    const el = document.createElement('div');
-    el.className = 'floating';
-    el.innerText = text;
-    el.style.left = (x - 15) + 'px';
-    el.style.top = (y - 35) + 'px';
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 750);
-}
-
-const boostBtn = document.getElementById('ad-boost-btn');
-boostBtn.addEventListener('click', () => {
-    if (boostTimer > 0) return;
-    state.balance += 250;
-    state.totalEarned += 250;
-    state.energy = state.maxEnergy;
-    boostMultiplier = 2;
-    boostTimer = 30;
-    boostBtn.classList.add('active-boost');
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-    updateUI();
-});
-
-function switchTab(tabName, btn) {
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-    document.getElementById('tab-' + tabName).classList.add('active');
-    btn.classList.add('active');
-}
-
-setInterval(() => {
-    const cps = getCPS();
-    if (cps > 0) {
-        state.balance += cps;
-        state.totalEarned += cps;
-        state.xp += 0.5;
-    }
-    if (state.energy < state.maxEnergy) {
-        state.energy = Math.min(state.maxEnergy, state.energy + 1.5);
-    }
-    if (boostTimer > 0) {
-        boostTimer--;
-        boostBtn.innerText = `🔥 ТУРБО-РЕАКЦИЯ x2 АКТИВНА (${boostTimer} сек)`;
-        if (boostTimer === 0) {
-            boostMultiplier = 1;
-            boostBtn.classList.remove('active-boost');
-            boostBtn.innerText = "📺 Реклама: Реакция x2 на 30 сек + 250 🧪";
-        }
-    }
-    updateUI();
-}, 1000);
-
-checkOfflineIncome();
-updateUI();
+@keyframes starDrift { from { background-position: 0 0; } to { background-position: 280px 560px; } }
+.comet { position: fixed; font-size: 38px; z-index: 50; cursor: pointer; filter: drop-shadow(0 0 12px #ffea00); animation: cometFly 6s linear forwards; }
+.hidden { display: none !important; }
+@keyframes cometFly { 0% { top: 15%; left: -50px; transform: rotate(20deg); } 100% { top: 65%; left: 110%; transform: rotate(20deg); } }
+.top-card, .tab-content, .nav-bar, .event-banner { position: relative; z-index: 2; }
+.top-card { background: rgba(25, 35, 60, 0.75); backdrop-filter: blur(8px); border: 1px solid rgba(124, 77, 255, 0.35); border-radius: 16px; padding: 10px 12px; }
+.rank-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; color: #b388ff; margin-bottom: 5px; }
+.top-actions { display: flex; align-items: center; gap: 6px; }
+#crystal-badge { background: rgba(0, 176, 255, 0.25); color: #40c4ff; padding: 2px 8px; border-radius: 8px; font-size: 11px; }
+.help-btn { background: rgba(255,255,255,0.15); border: none; color: white; border-radius: 8px; padding: 2px 7px; font-weight: 900; cursor: pointer; }
+.xp-bar { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
+.xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00e676, #00b0ff, #ea80fc); transition: width 0.3s; }
+.xp-sub { font-size: 10px; color: #9fa8da; text-align: right; margin-top: 2px; }
+.balance-row { text-align: center; margin-top: 2px; }
+.balance { font-size: 32px; font-weight: 900; color: #00e676; text-shadow: 0 0 18px rgba(0, 230, 118, 0.5); }
+.stats-sub { font-size: 11px; color: #b2dfdb; margin-top: 2px; }
+.event-banner { background: linear-gradient(90deg, #ff6d00, #ffab00); color: #1a0d00; text-align: center; font-size: 11px; font-weight: 900; padding: 5px; border-radius: 10px; margin-top: 6px; animation: pulse 1.2s infinite; }
+.tab-content { flex: 1; display: none; flex-direction: column; overflow-y: auto; margin: 8px 0; }
+.tab-content.active { display: flex; }
+.stage-caption { text-align: center; font-size: 11px; font-weight: 700; color: #80d8ff; text-transform: uppercase; letter-spacing: 0.6px; }
+.lab-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+.orbit-ring { position: absolute; width: 225px; height: 225px; border-radius: 50%; border: 1px dashed rgba(124, 77, 255, 0.4); animation: spinOrbit 18s linear infinite; pointer-events: none; }
+@keyframes spinOrbit { 100% { transform: rotate(360deg); } }
+.flask-glow { width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(circle, rgba(124,77,255,0.3) 0%, rgba(0,0,0,0) 70%); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.06s ease; }
+.flask-glow:active { transform: scale(0.89); }
+.flask-icon { font-size: 130px; line-height: 1; filter: drop-shadow(0 0 22px rgba(124, 77, 255, 0.7)); animation: floatObj 3s ease-in-out infinite; }
+.flask-glow.ton618 { background: radial-gradient(circle, rgba(255, 145, 0, 0.55) 0%, rgba(124, 77, 255, 0.35) 45%, rgba(0,0,0,0) 72%); box-shadow: 0 0 45px rgba(255, 145, 0, 0.45); }
+@keyframes floatObj { 0%, 100% { transform: translateY(0px) rotate(-2deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
+.energy-box { width: 100%; background: rgba(255,255,255,0.07); padding: 8px 12px; border-radius: 14px; }
+.energy-header { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+.energy-bar { width: 100%; height: 8px; background: #041014; border-radius: 4px; overflow: hidden; }
+.energy-fill { height: 100%; background: linear-gradient(90deg, #ffea00, #ff9100); width: 100%; transition: width 0.2s; }
+.btn-row { display: flex; gap: 8px; margin-top: 8px; }
+.boost-btn { flex: 2; padding: 11px; border: none; border-radius: 14px; background: linear-gradient(135deg, #00b0ff 0%, #00e676 100%); color: #041812; font-weight: 900; font-size: 12px; cursor: pointer; }
+.event-btn { flex: 1; padding: 11px; border: none; border-radius: 14px; background: linear-gradient(135deg, #7c4dff 0%, #ea80fc 100%); color: #ffffff; font-weight: 900; font-size: 12px; cursor: pointer; }
+.boost-btn.active-boost { background: linear-gradient(135deg, #ff9100 0%, #ffea00 100%); animation: pulse 1s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.8; } }
+.list-container { display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; }
+.card-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.09); padding: 10px 12px; border-radius: 14px; cursor: pointer; }
+.card-item:active { background: rgba(255, 255, 255, 0.14); }
+.item-left { display: flex; align-items: center; gap: 10px; }
+.item-emoji { font-size: 25px; }
+.item-name { font-weight: 800; font-size: 13px; color: #ffffff; }
+.item-desc { font-size: 11px; color: #80cbc4; }
+.buy-badge { background: #00e676; color: #042014; font-weight: 900; font-size: 11px; padding: 7px 10px; border-radius: 10px; white-space: nowrap; }
+.buy-badge.locked { background: rgba(255,255,255,0.12); color: #78909c; }
+.buy-badge.done { background: #00b0ff; color: #041824; }
+.riddle-card, .prestige-card, .daily-strip { background: rgba(30, 40, 70, 0.8); border: 1px solid rgba(124, 77, 255, 0.4); border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+.riddle-title, .prestige-title { font-weight: 900; font-size: 14px; color: #ea80fc; margin-bottom: 6px; }
+.riddle-text, .prestige-desc { font-size: 12px; color: #e0f7fa; margin-bottom: 8px; line-height: 1.35; }
+.riddle-input-row { display: flex; gap: 6px; }
+.riddle-input-row input { flex: 1; padding: 8px 10px; border-radius: 10px; border: 1px solid #5c6bc0; background: #0d1326; color: white; font-size: 13px; user-select: text; }
+.riddle-input-row button { padding: 8px 12px; border: none; border-radius: 10px; background: #00e676; color: #042014; font-weight: 900; cursor: pointer; }
+.riddle-hint { font-size: 11px; color: #ffea00; margin-top: 6px; font-weight: 700; }
+.prestige-btn { width: 100%; padding: 10px; border: none; border-radius: 12px; background: linear-gradient(90deg, #7c4dff, #ff4081); color: white; font-weight: 900; font-size: 13px; cursor: pointer; }
+.prestige-btn.disabled { opacity: 0.4; }
+.section-label { font-size: 12px; font-weight: 800; color: #b388ff; margin: 4px 0 8px; text-transform: uppercase; }
+.nav-bar { display: flex; gap: 6px; background: rgba(10, 15, 30, 0.85); padding: 5px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); }
+.nav-btn { flex: 1; padding: 9px 2px; border: none; border-radius: 12px; background: transparent; color: #9fa8da; font-weight: 800; font-size: 11px; cursor: pointer; }
+.nav-btn.active { background: rgba(124, 77, 255, 0.35); color: #ffffff; }
+.floating { position: absolute; font-weight: 900; color: #00e676; font-size: 22px; text-shadow: 0 2px 6px rgba(0,0,0,0.9); pointer-events: none; animation: floatUp 0.75s ease-out forwards; z-index: 20; }
+@keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-80px) scale(1.25); } }
+.modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.modal-box { background: #162038; border: 1px solid #7c4dff; border-radius: 18px; padding: 18px; max-width: 340px; }
+.modal-box h3 { margin-top: 0; color: #00e676; }
+.modal-box p { font-size: 12px; line-height: 1.4; color: #e0f7fa; margin: 8px 0; }
+.close-modal-btn { width: 100%; margin-top: 12px; padding: 10px; border: none; border-radius: 12px; background: #00e676; color: #042014; font-weight: 900; cursor: pointer; }
+    
