@@ -5,7 +5,58 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>TapLab: Путь к TON 618</title>
 <script src="https://telegram.org"></script>
-<link rel="stylesheet" href="style.css">
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:10px;font-family:system-ui,-apple-system,sans-serif;background:radial-gradient(circle at top,#1a264f,#080c1a);color:#fff;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.top{background:rgba(25,35,60,.8);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px;margin-bottom:8px}
+.r-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;margin-bottom:6px}
+.badge{background:rgba(0,176,255,.25);color:#40c4ff;padding:2px 8px;border-radius:8px;font-size:11px}
+.h-btn{background:rgba(255,255,255,.15);border:none;color:#fff;width:22px;height:22px;border-radius:50%;font-weight:700;cursor:pointer}
+.bar{width:100%;height:6px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}
+.fill{height:100%;width:0%;background:linear-gradient(90deg,#00b0ff,#00e676);transition:width .2s}
+.bal{text-align:center;font-size:32px;font-weight:900;margin-top:6px;text-shadow:0 0 15px rgba(0,230,118,.4)}
+.sub{text-align:center;font-size:11px;color:#80cbc4;margin-top:2px}
+.ev{background:linear-gradient(90deg,#ff6d00,#ffab00);color:#000;text-align:center;font-size:12px;font-weight:800;padding:5px;border-radius:8px;margin-bottom:8px;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.75}}
+.hide{display:none!important}
+.tab{flex:1;display:none;flex-direction:column;overflow:hidden}
+.tab.act{display:flex}
+.cap{text-align:center;font-size:11px;color:#b0bec5;margin-bottom:4px}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative}
+.glow{width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(0,230,118,.25),transparent 70%);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .08s}
+.glow:active{transform:scale(.88)}
+.obj{font-size:125px;line-height:1;filter:drop-shadow(0 0 20px rgba(0,176,255,.5));animation:flt 3s ease-in-out infinite}
+@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.ebox{background:rgba(255,255,255,.07);padding:10px;border-radius:12px;margin-bottom:8px}
+.ehd{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:5px}
+.efill{height:100%;background:linear-gradient(90deg,#ffab00,#00e676);transition:width .2s}
+.brow{display:flex;gap:8px;margin-top:8px}
+.b-ad{flex:2;padding:11px;border:none;border-radius:10px;background:linear-gradient(90deg,#7c4dff,#00b0ff);color:#fff;font-weight:800;font-size:12px;cursor:pointer}
+.b-ev{flex:1;padding:11px;border:none;border-radius:10px;background:rgba(255,171,0,.2);border:1px solid #ffab00;color:#ffd740;font-weight:800;font-size:12px;cursor:pointer}
+.list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:2px}
+.card{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);padding:10px;border-radius:12px}
+.il{display:flex;align-items:center;gap:10px}
+.em{font-size:26px}
+.nm{font-weight:800;font-size:13px}
+.ds{font-size:11px;color:#80cbc4;margin-top:2px}
+.buy{background:#00e676;color:#042014;border:none;padding:8px 12px;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer;min-width:78px;text-align:center}
+.buy.lk{background:rgba(255,255,255,.12);color:#78909c}
+.buy.dn{background:#00b0ff;color:#041824}
+.box{background:rgba(30,40,70,.85);border:1px solid rgba(255,255,255,.1);padding:12px;border-radius:12px;margin-bottom:8px}
+.r-in{display:flex;gap:6px;margin-top:8px}
+.r-in input{flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff;font-size:13px;outline:none}
+.r-in button{padding:8px 12px;border:none;border-radius:8px;background:#00e676;color:#042014;font-weight:800;cursor:pointer}
+.nav{display:flex;gap:6px;background:rgba(15,22,42,.95);padding:6px;border-radius:14px;margin-top:6px;border:1px solid rgba(255,255,255,.08)}
+.nb{flex:1;padding:9px 2px;border:none;border-radius:10px;background:transparent;color:#90a4ae;font-weight:700;font-size:11px;cursor:pointer}
+.nb.act{background:rgba(124,77,255,.35);color:#fff}
+.flt{position:absolute;font-weight:900;color:#00e676;pointer-events:none;font-size:18px;animation:up .8s ease-out forwards}
+@keyframes up{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-55px)}}
+.mod{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px}
+.mbox{background:#162038;border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:16px;max-width:340px;width:100%;font-size:13px;line-height:1.45}
+.comet{position:fixed;font-size:38px;z-index:50;cursor:pointer;animation:cfly 7s linear forwards}
+@keyframes cfly{0%{top:15%;left:-45px;transform:rotate(0deg)}100%{top:65%;left:110%;transform:rotate(45deg)}}
+.sec-t{font-size:11px;font-weight:800;color:#ffab00;text-transform:uppercase;letter-spacing:.5px;margin:4px 0 6px}
+</style>
 </head>
 <body>
 <div id="comet" class="comet hide">☄️</div>
@@ -75,7 +126,398 @@
     <button id="close-h" style="width:100%;padding:10px;border:none;border-radius:10px;background:#00e676;color:#042014;font-weight:800;cursor:pointer">Понятно!</button>
   </div>
 </div>
+<script>
+const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+if(tg && tg.expand) tg.expand();
 
-<script src="script.js"></script>
+const RANKS=[
+  {l:1,n:"Пробирка",s:"🧪",x:0,d:"Зарождение материи"},
+  {l:2,n:"Перегонный куб",s:"⚗️",x:500,d:"Алхимический синтез"},
+  {l:3,n:"Спираль ДНК",s:"🧬",x:2500,d:"Формирование молекул"},
+  {l:4,n:"Атомное ядро",s:"⚛️",x:12000,d:"Контроль распада"},
+  {l:5,n:"Плазма",s:"🔥",x:60000,d:"Энергия звёздного ветра"},
+  {l:6,n:"Астероид",s:"🪨",x:250000,d:"Выход в открытый космос"},
+  {l:7,n:"Планета Земля",s:"🌍",x:1e6,d:"Масса обитаемого мира"},
+  {l:8,n:"Газовый гигант",s:"🪐",x:5e6,d:"Гравитация Юпитера"},
+  {l:9,n:"Жёлтый карлик",s:"☀️",x:2.5e7,d:"Термоядерная реакция"},
+  {l:10,n:"Сверхгигант",s:"🌟",x:1.5e8,d:"Свет миллионов солнц"},
+  {l:11,n:"Сверхновая",s:"💥",x:1e9,d:"Космический взрыв"},
+  {l:12,n:"Нейтронная звезда",s:"💫",x:8e9,d:"Сверхплотное ядро"},
+  {l:13,n:"Галактика",s:"🌌",x:6e10,d:"Миллиарды звёзд"},
+  {l:14,n:"Квазар",s:"🌀",x:5e11,d:"Самый яркий маяк Вселенной"},
+  {l:15,n:"TON 618",s:"⚫",x:5e12,d:"Чёрная дыра (66 млрд солнц)"}
+];
+
+const UPG=[
+  {id:"p1",n:"Точная пипетка",i:"💧",t:"c",c:15,v:1},
+  {id:"p2",n:"Бак энергии",i:"🔋",t:"e",c:40,v:60},
+  {id:"p3",n:"Горелка",i:"🔥",t:"a",c:60,v:2},
+  {id:"p4",n:"Центрифуга",i:"🌀",t:"a",c:250,v:8},
+  {id:"p5",n:"Реактор",i:"☢️",t:"a",c:1100,v:32},
+  {id:"p6",n:"Грави-луч",i:"⚡",t:"c",c:2500,v:15},
+  {id:"p7",n:"Коллайдер",i:"⚛️",t:"a",c:8500,v:180},
+  {id:"p8",n:"Кузница планет",i:"🪐",t:"a",c:45000,v:950},
+  {id:"p9",n:"Сфера Дайсона",i:"☀️",t:"a",c:280000,v:5200},
+  {id:"p10",n:"Ядро Квазара",i:"🌌",t:"a",c:1.8e6,v:32000},
+  {id:"p11",n:"Горизонт TON 618",i:"🕳️",t:"a",c:1.5e7,v:210000}
+];
+
+const QST=[
+  {id:"q1",n:"Первая капля",d:"Накопить 500 массы",t:"tot",g:500,r:250},
+  {id:"q2",n:"Юный физик",d:"Сделать 100 тапов",t:"clk",g:100,r:600},
+  {id:"q3",n:"Автоматизация",d:"Достичь 50/с автодохода",t:"cps",g:50,r:2500},
+  {id:"q4",n:"Охотник за кометами",d:"Поймать 3 кометы",t:"cmt",g:3,r:8000},
+  {id:"q5",n:"Масса Земли",d:"Накопить 1M массы",t:"tot",g:1e6,r:150000},
+  {id:"q6",n:"Сердце Галактики",d:"Накопить 60B массы",t:"tot",g:6e10,r:5e9},
+  {id:"q7",n:"Масса TON 618",d:"Накопить 5T массы",t:"tot",g:5e12,r:5e11}
+];
+
+const DAILY_POOL=[
+  {id:"d_clk1",n:"Разминка пальцев",d:"Сделать 150 тапов сегодня",t:"d_clk",g:150,r:1500},
+  {id:"d_clk2",n:"Мастер клика",d:"Сделать 500 тапов сегодня",t:"d_clk",g:500,r:6000},
+  {id:"d_upg1",n:"Модернизация",d:"Купить 3 улучшения сегодня",t:"d_upg",g:3,r:2500},
+  {id:"d_upg2",n:"Инженер дня",d:"Купить 8 улучшений сегодня",t:"d_upg",g:8,r:9000},
+  {id:"d_cmt1",n:"Ловец звёзд",d:"Поймать 1 комету сегодня",t:"d_cmt",g:1,r:4000},
+  {id:"d_ad1",n:"Ускорение",d:"Активировать буст рекламы",t:"d_ad",g:1,r:3000},
+  {id:"d_mas1",n:"Сбор образцов",d:"Собрать 10 000 массы за день",t:"d_mas",g:10000,r:5000}
+];
+
+const MONTHLY_POOL=[
+  {id:"m_clk",n:"Титан клика",d:"Сделать 15 000 тапов за месяц",t:"m_clk",g:15000,r:15},
+  {id:"m_upg",n:"Архитектор Вселенной",d:"Купить 100 улучшений за месяц",t:"m_upg",g:100,r:20},
+  {id:"m_cmt",n:"Повелитель комет",d:"Поймать 25 комет за месяц",t:"m_cmt",g:25,r:25},
+  {id:"m_prs",n:"Мастер коллапса",d:"Совершить 3 коллапса за месяц",t:"m_prs",g:3,r:30},
+  {id:"m_mas",n:"Галактический масштаб",d:"Собрать 1B массы за месяц",t:"m_mas",g:1e9,r:25}
+];
+
+const RID=[
+  {q:"Самая массивная чёрная дыра во Вселенной?",a:["ton 618","ton618","тон 618","тон618"],r:5000},
+  {q:"Самая большая планета Солнечной системы?",a:["юпитер"],r:15000},
+  {q:"Ближайшая к Земле звезда?",a:["солнце"],r:40000},
+  {q:"Как называется наша галактика?",a:["млечный путь"],r:100000}
+];
+
+const todayStr = () => new Date().toISOString().slice(0,10);
+const monthStr = () => new Date().toISOString().slice(0,7);
+
+let def = {
+  b:0,tot:0,clk:0,cmt:0,prs:0,cr:0,xp:0,en:200,ri:0,
+  lv:{p1:0,p2:0,p3:0,p4:0,p5:0,p6:0,p7:0,p8:0,p9:0,p10:0,p11:0},
+  cq:[],
+  dd:"",dq:[],dp:{d_clk:0,d_upg:0,d_cmt:0,d_ad:0,d_mas:0},dc:[],
+  mm:"",mq:[],mp:{m_clk:0,m_upg:0,m_cmt:0,m_prs:0,m_mas:0},mc:[]
+};
+
+let legacyKey = null;
+
+function mergeState(parsed){
+  if(!parsed || typeof parsed !== 'object') return;
+  st = Object.assign({}, def, st, parsed);
+  st.lv = Object.assign({}, def.lv, st.lv, parsed.lv || {});
+  st.dp = Object.assign({}, def.dp, st.dp, parsed.dp || {});
+  st.mp = Object.assign({}, def.mp, st.mp, parsed.mp || {});
+  if(!Array.isArray(st.cq)) st.cq = [];
+  if(!Array.isArray(st.dq)) st.dq = [];
+  if(!Array.isArray(st.dc)) st.dc = [];
+  if(!Array.isArray(st.mq)) st.mq = [];
+  if(!Array.isArray(st.mc)) st.mc = [];
+}
+
+function loadAllLocal(){
+  let best = {};
+  let maxScore = -1;
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i);
+    try{
+      const obj = JSON.parse(localStorage.getItem(k));
+      if(obj && typeof obj === 'object' && ('tot' in obj || 'b' in obj || 'lv' in obj)){
+        const score = (obj.tot || 0) + (obj.cr || 0)*100000 + (obj.clk || 0);
+        if(k !== 'taplab_save' && k !== 'taplab_v2') legacyKey = k;
+        if(score >= maxScore){
+          maxScore = score;
+          best = obj;
+        }
+      }
+    }catch(e){}
+  }
+  return best;
+}
+
+let st = Object.assign({}, def);
+mergeState(loadAllLocal());
+
+let cloudTick = 0;
+function save(){
+  const data = JSON.stringify(st);
+  try{
+    localStorage.setItem('taplab_save', data);
+    localStorage.setItem('taplab_v2', data);
+    if(legacyKey) localStorage.setItem(legacyKey, data);
+  }catch(e){}
+  cloudTick++;
+  if(cloudTick >= 10 && tg && tg.CloudStorage){
+    cloudTick = 0;
+    try{ tg.CloudStorage.setItem('taplab_cloud', data); }catch(e){}
+  }
+}
+
+function checkTimers(){
+  const td = todayStr();
+  if(st.dd !== td){
+    st.dd = td;
+    st.dp = {d_clk:0,d_upg:0,d_cmt:0,d_ad:0,d_mas:0};
+    st.dc = [];
+    st.dq = [...DAILY_POOL].sort(()=>Math.random()-0.5).slice(0,3).map(x=>x.id);
+  }
+  const tm = monthStr();
+  if(st.mm !== tm){
+    st.mm = tm;
+    st.mp = {m_clk:0,m_upg:0,m_cmt:0,m_prs:0,m_mas:0};
+    st.mc = [];
+    st.mq = [...MONTHLY_POOL].sort(()=>Math.random()-0.5).slice(0,3).map(x=>x.id);
+  }
+}
+checkTimers();
+
+let bm=1,bt=0,em=1,et=0;
+function pb(){return 1+(st.cr*0.25);}
+function men(){return 200+(st.lv.p2*60);}
+function ckp(){return Math.floor((2+st.lv.p1+(st.lv.p6*15))*pb()*bm*em);}
+function cps(){
+  let s=0;
+  UPG.forEach(u=>{if(u.t==="a") s+=(st.lv[u.id]||0)*u.v;});
+  return Math.floor(s*pb()*bm*em);
+}
+function fmt(n){
+  n=Math.floor(n);
+  if(n>=1e15)return(n/1e15).toFixed(2)+"Q";
+  if(n>=1e12)return(n/1e12).toFixed(2)+"T";
+  if(n>=1e9)return(n/1e9).toFixed(2)+"B";
+  if(n>=1e6)return(n/1e6).toFixed(2)+"M";
+  if(n>=1e4)return(n/1e3).toFixed(1)+"K";
+  return n.toString();
+}
+function rk(){
+  for(let i=RANKS.length-1;i>=0;i--) if(st.xp>=RANKS[i].x) return RANKS[i];
+  return RANKS[0];
+}
+  function ui(){
+  checkTimers();
+  const r=rk(),me=men();
+  document.getElementById('rk').innerText=`${r.s} Ур. ${r.l}: ${r.n}`;
+  document.getElementById('desc').innerText=r.d;
+  document.getElementById('skin').innerText=r.s;
+  document.getElementById('cr').innerText=fmt(st.cr);
+  const nx=RANKS[r.l]?RANKS[r.l].x:r.x;
+  const pct=r.l>=RANKS.length?100:Math.min(100,((st.xp-r.x)/(nx-r.x))*100);
+  document.getElementById('xpf').style.width=pct+"%";
+  document.getElementById('bal').innerText=fmt(st.b);
+  document.getElementById('cps').innerText=fmt(cps());
+  document.getElementById('ckv').innerText=fmt(ckp());
+  document.getElementById('en').innerText=Math.floor(st.en);
+  document.getElementById('men').innerText=me;
+  document.getElementById('enf').style.width=Math.min(100,(st.en/me)*100)+"%";
+
+  const pend=st.tot<100000?0:Math.floor(Math.sqrt(st.tot/100000));
+  document.getElementById('b-pr').innerText=`Коллапсировать: +${fmt(pend)} 💎`;
+
+  if(st.ri<RID.length){
+    document.getElementById('rq').innerText=RID[st.ri].q;
+  }else{
+    document.getElementById('rq').innerText="Все тайны Вселенной разгаданы!";
+  }
+
+  const sl=document.getElementById('l-shop');
+  sl.innerHTML="";
+  UPG.forEach(u=>{
+    const lv=st.lv[u.id]||0;
+    const c=Math.floor(u.c*Math.pow(1.56,lv));
+    const d=document.createElement('div');
+    d.className="card";
+    const info=u.t==="a"?`+${fmt(u.v)}/с`:(u.t==="c"?`+${fmt(u.v)} тап`:`+${u.v} энерг.`);
+    d.innerHTML=`<div class="il"><div class="em">${u.i}</div><div><div class="nm">${u.n} <span style="color:#40c4ff">Ур.${lv}</span></div><div class="ds">${info}</div></div></div><button class="buy ${st.b<c?'lk':''}">${fmt(c)}</button>`;
+    d.querySelector('button').onclick=()=>{
+      if(st.b>=c){st.b-=c;st.lv[u.id]=lv+1;st.dp.d_upg++;st.mp.m_upg++;save();ui();}
+    };
+    sl.appendChild(d);
+  });
+
+  const ql=document.getElementById('l-qst');
+  ql.innerHTML=`<div class="sec-t">📅 Ежедневные задания (сброс в 00:00)</div>`;
+  st.dq.forEach(id=>{
+    const q=DAILY_POOL.find(x=>x.id===id);
+    if(!q)return;
+    const cl=st.dc.includes(q.id);
+    const cur=Math.min(q.g,st.dp[q.t]||0);
+    const rd=cur>=q.g&&!cl;
+    const rw=Math.floor(q.r*pb());
+    const d=document.createElement('div');
+    d.className="card";
+    d.innerHTML=`<div><div class="nm">${q.n} (${fmt(cur)}/${fmt(q.g)})</div><div class="ds">${q.d} • Награда: +${fmt(rw)}</div></div><button class="buy ${cl?'dn':(rd?'':'lk')}">${cl?'Готово':(rd?'Забрать':'В пути')}</button>`;
+    d.querySelector('button').onclick=()=>{
+      if(rd){st.dc.push(q.id);st.b+=rw;st.tot+=rw;save();ui();}
+    };
+    ql.appendChild(d);
+  });
+
+  const msep=document.createElement('div');
+  msep.className="sec-t";
+  msep.style.marginTop="10px";
+  msep.style.color="#ea80fc";
+  msep.innerText="🌙 Месячные задания (сброс 1-го числа)";
+  ql.appendChild(msep);
+
+  st.mq.forEach(id=>{
+    const q=MONTHLY_POOL.find(x=>x.id===id);
+    if(!q)return;
+    const cl=st.mc.includes(q.id);
+    const cur=Math.min(q.g,st.mp[q.t]||0);
+    const rd=cur>=q.g&&!cl;
+    const d=document.createElement('div');
+    d.className="card";
+    d.innerHTML=`<div><div class="nm">${q.n} (${fmt(cur)}/${fmt(q.g)})</div><div class="ds">${q.d} • Награда: +${q.r} 💎</div></div><button class="buy ${cl?'dn':(rd?'':'lk')}">${cl?'Готово':(rd?'Забрать':'В пути')}</button>`;
+    d.querySelector('button').onclick=()=>{
+      if(rd){st.mc.push(q.id);st.cr+=q.r;save();ui();}
+    };
+    ql.appendChild(d);
+  });
+
+  const sep=document.createElement('div');
+  sep.className="sec-t";
+  sep.style.marginTop="10px";
+  sep.innerText="🏆 Достижения эволюции";
+  ql.appendChild(sep);
+
+  QST.forEach(q=>{
+    const cl=st.cq.includes(q.id);
+    const v=q.t==="tot"?st.tot:(q.t==="clk"?st.clk:(q.t==="cmt"?st.cmt:cps()));
+    const rd=v>=q.g&&!cl;
+    const d=document.createElement('div');
+    d.className="card";
+    d.innerHTML=`<div><div class="nm">${q.n}</div><div class="ds">${q.d} • +${fmt(q.r)}</div></div><button class="buy ${cl?'dn':(rd?'':'lk')}">${cl?'Готово':(rd?'Забрать':'В пути')}</button>`;
+    d.querySelector('button').onclick=()=>{
+      if(rd){st.cq.push(q.id);st.b+=q.r;st.tot+=q.r;save();ui();}
+    };
+    ql.appendChild(d);
+  });
+}
+
+document.getElementById('tap').addEventListener('pointerdown',e=>{
+  if(st.en<1)return;
+  st.en--;
+  const v=ckp();
+  st.b+=v;st.tot+=v;st.xp+=v;st.clk++;
+  st.dp.d_clk++;st.dp.d_mas+=v;
+  st.mp.m_clk++;st.mp.m_mas+=v;
+  const f=document.createElement('div');
+  f.className='flt';
+  f.innerText='+'+fmt(v);
+  f.style.left=(e.clientX-15)+'px';
+  f.style.top=(e.clientY-20)+'px';
+  document.body.appendChild(f);
+  setTimeout(()=>f.remove(),800);
+  if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light');
+  save();ui();
+});
+
+document.querySelectorAll('.nb').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('act'));
+    document.querySelectorAll('.nb').forEach(b=>b.classList.remove('act'));
+    document.getElementById(btn.dataset.t).classList.add('act');
+    btn.classList.add('act');
+    ui();
+  };
+});
+
+document.getElementById('open-h').onclick=()=>document.getElementById('hmod').classList.remove('hide');
+document.getElementById('close-h').onclick=()=>document.getElementById('hmod').classList.add('hide');
+
+document.getElementById('rs').onclick=()=>{
+  if(st.ri>=RID.length)return;
+  const ans=document.getElementById('ra').value.trim().toLowerCase();
+  if(RID[st.ri].a.includes(ans)){
+    const rw=Math.floor(RID[st.ri].r*pb());
+    st.b+=rw;st.tot+=rw;st.ri++;
+    document.getElementById('ra').value='';
+    document.getElementById('rst').innerText=`Верно! Получено +${fmt(rw)} массы!`;
+    save();ui();
+  }else{
+    document.getElementById('rst').innerText='Неверно, попробуйте ещё раз!';
+  }
+};
+
+document.getElementById('b-pr').onclick=()=>{
+  const pend=st.tot<100000?0:Math.floor(Math.sqrt(st.tot/100000));
+  if(pend>0&&confirm(`Совершить коллапс за +${fmt(pend)} 💎? Весь текущий прогресс сбросится.`)){
+    st.cr+=pend;st.prs++;st.mp.m_prs++;st.b=0;st.tot=0;st.xp=0;st.en=200;
+    for(let k in st.lv)st.lv[k]=0;
+    save();ui();
+  }
+};
+
+document.getElementById('b-ev').onclick=()=>{
+  if(et>0)return;
+  em=3;et=25;
+  document.getElementById('evb').classList.remove('hide');
+  ui();
+};
+
+document.getElementById('b-ad').onclick=()=>{
+  if(bt>0)return;
+  bm=2;bt=40;
+  st.dp.d_ad++;
+  save();ui();
+};
+
+const cm=document.getElementById('comet');
+cm.onclick=()=>{
+  const bn=Math.max(500,cps()*20,ckp()*25);
+  st.b+=bn;st.tot+=bn;st.cmt++;
+  st.dp.d_cmt++;st.dp.d_mas+=bn;
+  st.mp.m_cmt++;st.mp.m_mas+=bn;
+  cm.classList.add('hide');
+  save();ui();
+};
+
+if(tg && tg.CloudStorage){
+  try{
+    tg.CloudStorage.getItem('taplab_cloud',(err,val)=>{
+      if(!err && val){
+        try{
+          const cObj = JSON.parse(val);
+          if((cObj.tot || 0) > (st.tot || 0) || (cObj.cr || 0) > (st.cr || 0)){
+            mergeState(cObj);
+            save();ui();
+          }
+        }catch(e){}
+      }
+    });
+  }catch(e){}
+}
+
+setInterval(()=>{
+  const c=cps(),me=men();
+  if(c>0){st.b+=c;st.tot+=c;st.xp+=c;st.dp.d_mas+=c;st.mp.m_mas+=c;}
+  if(st.en<me)st.en=Math.min(me,st.en+Math.max(1,Math.floor(me*0.015)));
+  if(bt>0){
+    bt--;
+    document.getElementById('b-ad').innerText=`⏳ Буст x2: ${bt}с`;
+    if(bt===0){bm=1;document.getElementById('b-ad').innerText='🎬 Реклама: x2 на 40с';}
+  }
+  if(et>0){
+    et--;
+    document.getElementById('evt').innerText=et;
+    if(et===0){em=1;document.getElementById('evb').classList.add('hide');}
+  }
+  if(cm.classList.contains('hide')&&Math.random()<0.04){
+    cm.classList.remove('hide');
+    setTimeout(()=>cm.classList.add('hide'),7000);
+  }
+  save();ui();
+},1000);
+
+ui();
+</script>
 </body>
 </html>
