@@ -198,7 +198,7 @@ body.winter .glow{background:radial-gradient(circle,rgba(38,198,218,.35),rgba(17
 const tg=(window.Telegram&&window.Telegram.WebApp)?window.Telegram.WebApp:null;
 if(tg&&tg.expand)tg.expand();
 
-const RANKS=[
+const RANKS=new Array(
   {l:1,n:"Пробирка",s:"🧪",x:0,d:"Зарождение материи"},{l:2,n:"Капля реагента",s:"💧",x:4500,d:"Химические связи"},
   {l:3,n:"Перегонный куб",s:"⚗️",x:20000,d:"Алхимический синтез"},{l:4,n:"Кристалл",s:"💎",x:85000,d:"Упорядоченная решётка"},
   {l:5,n:"Спираль ДНК",s:"🧬",x:300000,d:"Формирование молекул"},{l:6,n:"Атомное ядро",s:"⚛️",x:1.1e6,d:"Контроль распада"},
@@ -214,39 +214,39 @@ const RANKS=[
   {l:25,n:"Нейтронная звезда",s:"💫",x:2.8e16,d:"Сверхплотная материя"},{l:26,n:"Магнетар",s:"🧲",x:1.1e17,d:"Магнитное поле"},
   {l:27,n:"Скопление звёзд",s:"✨",x:4.2e17,d:"Сотни тысяч светил"},{l:28,n:"Галактика",s:"🌌",x:1.7e18,d:"Миллиарды звёзд"},
   {l:29,n:"Квазар",s:"🌀",x:7.2e18,d:"Активное ядро галактики"},{l:30,n:"TON 618",s:"⚫",x:1.5e21,d:"Чёрная дыра (66 млрд солнц)"}
-];
+);
 
 const TREE={
-  en:[{id:"e1",n:"Мини-бак",i:"🔋",c:350,v:40,req:null},{id:"e2",n:"Конденсатор",i:"⚡",c:7200,v:110,req:"e1"},{id:"e3",n:"Плазма-блок",i:"🔥",c:150000,v:290,req:"e2"},{id:"e4",n:"Ядерный бак",i:"☢️",c:3.3e6,v:780,req:"e3"},{id:"e5",n:"Квантум",i:"💠",c:7.2e7,v:2200,req:"e4"}],
-  cl:[{id:"c1",n:"Пипетка",i:"💧",c:260,v:1,req:null},{id:"c2",n:"Лазер",i:"🔦",c:5700,v:4,req:"c1"},{id:"c3",n:"Грави-луч",i:"🧲",c:120000,v:24,req:"c2"},{id:"c4",n:"Ион-импульс",i:"⚡",c:2.7e6,v:150,req:"c3"},{id:"c5",n:"Сингуляр-тап",i:"🕳️",c:6e7,v:1000,req:"c4"}],
-  ps:[{id:"p1",n:"Горелка",i:"🕯️",c:480,v:2,req:null},{id:"p2",n:"Центрифуга",i:"🌀",c:9600,v:10,req:"p1"},{id:"p3",n:"Реактор",i:"☢️",c:190000,v:70,req:"p2"},{id:"p4",n:"Коллайдер",i:"⚛️",c:4.2e6,v:480,req:"p3"},{id:"p5",n:"Дайсон",i:"☀️",c:9.6e7,v:3600,req:"p4"}]
+  en:new Array({id:"e1",n:"Мини-бак",i:"🔋",c:350,v:40,req:null},{id:"e2",n:"Конденсатор",i:"⚡",c:7200,v:110,req:"e1"},{id:"e3",n:"Плазма-блок",i:"🔥",c:150000,v:290,req:"e2"},{id:"e4",n:"Ядерный бак",i:"☢️",c:3.3e6,v:780,req:"e3"},{id:"e5",n:"Квантум",i:"💠",c:7.2e7,v:2200,req:"e4"}),
+  cl:new Array({id:"c1",n:"Пипетка",i:"💧",c:260,v:1,req:null},{id:"c2",n:"Лазер",i:"🔦",c:5700,v:4,req:"c1"},{id:"c3",n:"Грави-луч",i:"🧲",c:120000,v:24,req:"c2"},{id:"c4",n:"Ион-импульс",i:"⚡",c:2.7e6,v:150,req:"c3"},{id:"c5",n:"Сингуляр-тап",i:"🕳️",c:6e7,v:1000,req:"c4"}),
+  ps:new Array({id:"p1",n:"Горелка",i:"🕯️",c:480,v:2,req:null},{id:"p2",n:"Центрифуга",i:"🌀",c:9600,v:10,req:"p1"},{id:"p3",n:"Реактор",i:"☢️",c:190000,v:70,req:"p2"},{id:"p4",n:"Коллайдер",i:"⚛️",c:4.2e6,v:480,req:"p3"},{id:"p5",n:"Дайсон",i:"☀️",c:9.6e7,v:3600,req:"p4"})
 };
 
 const MAX_LV=20,REQ_LV=10;
-const QST=[
+const QST=new Array(
   {id:"q1",n:"Первая капля",d:"Накопить 5K массы",t:"tot",g:5000,r:1500},{id:"q2",n:"Юный физик",d:"Сделать 1000 тапов",t:"clk",g:1000,r:4500},
   {id:"q3",n:"Автоматизация",d:"Достичь 500/с авто",t:"cps",g:500,r:20000},{id:"q4",n:"Охотник комет",d:"Поймать 15 комет",t:"cmt",g:15,r:60000},
   {id:"q5",n:"Масса Земли",d:"Накопить 5B массы",t:"tot",g:5e9,r:2e8},{id:"q6",n:"Галактика",d:"Накопить 1.7Qi",t:"tot",g:1.7e18,r:5e16},
   {id:"q7",n:"TON 618",d:"Накопить 1.5Sx массы",t:"tot",g:1.5e21,r:5e19}
-];
-const DAILY_POOL=[
+);
+const DAILY_POOL=new Array(
   {id:"d_clk1",n:"Разминка",d:"500 тапов сегодня",t:"d_clk",g:500,r:3500},{id:"d_clk2",n:"Мастер клика",d:"1500 тапов сегодня",t:"d_clk",g:1500,r:15000},
   {id:"d_upg1",n:"Инженер",d:"Купить 6 улучшений",t:"d_upg",g:6,r:7000},{id:"d_upg2",n:"Архитектор",d:"Купить 15 улучшений",t:"d_upg",g:15,r:25000},
   {id:"d_cmt1",n:"Ловец звёзд",d:"Поймать 3 кометы",t:"d_cmt",g:3,r:12000},{id:"d_ad1",n:"Ускорение",d:"Включить рекламу",t:"d_ad",g:1,r:6000},
   {id:"d_mas1",n:"Сбор массы",d:"Собрать 100K за день",t:"d_mas",g:100000,r:18000}
-];
-const MONTHLY_POOL=[
+);
+const MONTHLY_POOL=new Array(
   {id:"m_clk",n:"Титан клика",d:"60 000 тапов за месяц",t:"m_clk",g:60000,r:2},{id:"m_upg",n:"Создатель",d:"250 улучшений за месяц",t:"m_upg",g:250,r:3},
   {id:"m_cmt",n:"Звездочёт",d:"80 комет за месяц",t:"m_cmt",g:80,r:3},{id:"m_prs",n:"Коллапс",d:"8 коллапсов за месяц",t:"m_prs",g:8,r:4},
   {id:"m_mas",n:"Масштаб",d:"500B массы за месяц",t:"m_mas",g:5e11,r:4}
-];
-const RID=[
-  {q:"Самая массивная чёрная дыра?",a:["ton 618","ton618","тон 618","тон618"],r:25000},{q:"Самая большая планета?",a:["юпитер"],r:75000},
-  {q:"Ближайшая к Земле звезда?",a:["солнце"],r:200000},{q:"Наша галактика?",a:["млечный путь"],r:600000}
-];
+);
+const RID=new Array(
+  {q:"Самая массивная чёрная дыра?",a:new Array("ton 618","ton618","тон 618","тон618"),r:25000},{q:"Самая большая планета?",a:new Array("юпитер"),r:75000},
+  {q:"Ближайшая к Земле звезда?",a:new Array("солнце"),r:200000},{q:"Наша галактика?",a:new Array("млечный путь"),r:600000}
+);
 
 const todayStr=()=>new Date().toISOString().slice(0,10),monthStr=()=>new Date().toISOString().slice(0,7);
-let def={b:0,tot:0,clk:0,cmt:0,prs:0,cr:0,xp:0,en:200,ri:0,fspin:"",spinDay:"",paidSpins:0,wds:[],lv:{e1:0,e2:0,e3:0,e4:0,e5:0,c1:0,c2:0,c3:0,c4:0,c5:0,p1:0,p2:0,p3:0,p4:0,p5:0},cq:[],dd:"",dq:[],dp:{d_clk:0,d_upg:0,d_cmt:0,d_ad:0,d_mas:0},dc:[],mm:"",mq:[],mp:{m_clk:0,m_upg:0,m_cmt:0,m_prs:0,m_mas:0},mc:[]};
+let def={b:0,tot:0,clk:0,cmt:0,prs:0,cr:0,xp:0,en:200,ri:0,fspin:"",spinDay:"",paidSpins:0,wds:new Array(),lv:{e1:0,e2:0,e3:0,e4:0,e5:0,c1:0,c2:0,c3:0,c4:0,c5:0,p1:0,p2:0,p3:0,p4:0,p5:0},cq:new Array(),dd:"",dq:new Array(),dp:{d_clk:0,d_upg:0,d_cmt:0,d_ad:0,d_mas:0},dc:new Array(),mm:"",mq:new Array(),mp:{m_clk:0,m_upg:0,m_cmt:0,m_prs:0,m_mas:0},mc:new Array()};
 let legacyKey=null,st=Object.assign({},def);
 
 function mergeState(p){
@@ -255,7 +255,7 @@ function mergeState(p){
   st.lv=Object.assign({},def.lv,st.lv,p.lv||{});
   if(p.lv){if(p.lv.p1&&!st.lv.c1)st.lv.c1=Math.min(MAX_LV,p.lv.p1);if(p.lv.p2&&!st.lv.e1)st.lv.e1=Math.min(MAX_LV,p.lv.p2);if(p.lv.p3&&!st.lv.p1)st.lv.p1=Math.min(MAX_LV,p.lv.p3);}
   st.dp=Object.assign({},def.dp,st.dp,p.dp||{});st.mp=Object.assign({},def.mp,st.mp,p.mp||{});
-  ['cq','dq','dc','mq','mc','wds'].forEach(k=>{if(!Array.isArray(st[k]))st[k]=[];});
+  new Array('cq','dq','dc','mq','mc','wds').forEach(k=>{if(!Array.isArray(st[k]))st[k]=new Array();});
 }
 
 (function(){
@@ -279,8 +279,8 @@ function save(){
 
 function checkTimers(){
   const td=todayStr(),tm=monthStr();
-  if(st.dd!==td){st.dd=td;st.dp={d_clk:0,d_upg:0,d_cmt:0,d_ad:0,d_mas:0};st.dc=[];st.dq=[...DAILY_POOL].sort(()=>Math.random()-.5).slice(0,3).map(x=>x.id);}
-  if(st.mm!==tm){st.mm=tm;st.mp={m_clk:0,m_upg:0,m_cmt:0,m_prs:0,m_mas:0};st.mc=[];st.mq=[...MONTHLY_POOL].sort(()=>Math.random()-.5).slice(0,3).map(x=>x.id);}
+  if(st.dd!==td){st.dd=td;st.dp={d_clk:0,d_upg:0,d_cmt:0,d_ad:0,d_mas:0};st.dc=new Array();st.dq=DAILY_POOL.slice().sort(()=>Math.random()-.5).slice(0,3).map(x=>x.id);}
+  if(st.mm!==tm){st.mm=tm;st.mp={m_clk:0,m_upg:0,m_cmt:0,m_prs:0,m_mas:0};st.mc=new Array();st.mq=MONTHLY_POOL.slice().sort(()=>Math.random()-.5).slice(0,3).map(x=>x.id);}
 }
 checkTimers();
 
@@ -290,7 +290,7 @@ const men=()=>200+TREE.en.reduce((s,u)=>s+(st.lv[u.id]||0)*u.v,0);
 const ckp=()=>Math.floor((2+TREE.cl.reduce((s,u)=>s+(st.lv[u.id]||0)*u.v,0))*pb()*bm*em);
 const cps=()=>Math.floor(TREE.ps.reduce((s,u)=>s+(st.lv[u.id]||0)*u.v,0)*pb()*bm*em);
 function fmt(n){n=Math.floor(n);if(n>=1e21)return(n/1e21).toFixed(2)+"Sx";if(n>=1e18)return(n/1e18).toFixed(2)+"Qi";if(n>=1e15)return(n/1e15).toFixed(2)+"Qa";if(n>=1e12)return(n/1e12).toFixed(2)+"T";if(n>=1e9)return(n/1e9).toFixed(2)+"B";if(n>=1e6)return(n/1e6).toFixed(2)+"M";if(n>=1e4)return(n/1e3).toFixed(1)+"K";return n.toString();}
-function rk(){for(let i=RANKS.length-1;i>=0;i--)if(st.xp>=RANKS[i].x)return RANKS[i];return RANKS[0];}
+function rk(){for(let i=RANKS.length-1;i>=0;i--)if(st.xp>=RANKS.at(i).x)return RANKS.at(i);return RANKS.at(0);}
 (function(){const sb=document.getElementById('snow-box');for(let i=0;i<22;i++){const f=document.createElement('div');f.className='flake';f.innerText=i%3===0?'❄️':'•';f.style.left=(Math.random()*100)+'%';f.style.animationDuration=(3+Math.random()*4)+'s';f.style.animationDelay=(Math.random()*3)+'s';sb.appendChild(f);}})();
   function renderBranch(title,cls,items){
   const col=document.createElement('div');col.className='b-col';
@@ -323,7 +323,7 @@ function ui(){
   checkTimers();const r=rk(),me=men();
   document.getElementById('rk').innerText=`${r.s} Ур. ${r.l}/${RANKS.length}: ${r.n}`;
   document.getElementById('desc').innerText=r.d;document.getElementById('skin').innerText=r.s;document.getElementById('cr').innerText=fmt(st.cr);
-  const nx=RANKS[r.l]?RANKS[r.l].x:r.x,pct=r.l>=RANKS.length?100:Math.min(100,((st.xp-r.x)/(nx-r.x))*100);
+  const nx=RANKS.at(r.l)?RANKS.at(r.l).x:r.x,pct=r.l>=RANKS.length?100:Math.min(100,((st.xp-r.x)/(nx-r.x))*100);
   document.getElementById('xpf').style.width=pct+"%";document.getElementById('bal').innerText=fmt(st.b);
   document.getElementById('cps').innerText=fmt(cps());document.getElementById('ckv').innerText=fmt(ckp());
   document.getElementById('en').innerText=Math.floor(st.en);document.getElementById('men').innerText=me;
@@ -334,7 +334,7 @@ function ui(){
 
   const spinCost=getSpinCost(),isFree=st.fspin!==todayStr();
   document.getElementById('b-spin').innerText=isFree?'Крутить рулетку (Бесплатно 1/1)':`Крутить рулетку (${spinCost} 💎)`;
-  document.getElementById('rq').innerText=st.ri<RID.length?RID[st.ri].q:"Все тайны Вселенной разгаданы!";
+  document.getElementById('rq').innerText=st.ri<RID.length?RID.at(st.ri).q:"Все тайны Вселенной разгаданы!";
 
   const tc=document.getElementById('tree-cols');tc.innerHTML='';
   tc.appendChild(renderBranch('⚡ Энергия','t-en',TREE.en));
@@ -370,8 +370,7 @@ function ui(){
     d.querySelector('button').onclick=()=>{if(rd){st.cq.push(q.id);st.b+=q.r;st.tot+=q.r;save();ui();}};
     ql.appendChild(d);
   });
-  }
-  document.getElementById('b-wd').onclick=()=>{
+             document.getElementById('b-wd').onclick=()=>{
   const u=document.getElementById('st-user').value.trim();
   const out=document.getElementById('wd-st');
   if(!u){out.style.color='#ff5252';out.innerText='Введите ваш @username в Telegram!';return;}
@@ -457,3 +456,5 @@ ui();
 </script>
 </body>
 </html>
+}
+  
