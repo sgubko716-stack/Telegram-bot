@@ -370,9 +370,8 @@ function ui(){
     d.querySelector('button').onclick=()=>{if(rd){st.cq.push(q.id);st.b+=q.r;st.tot+=q.r;save();ui();}};
     ql.appendChild(d);
   });
-}
-
-document.getElementById('b-wd').onclick=()=>{
+  }
+  document.getElementById('b-wd').onclick=()=>{
   const u=document.getElementById('st-user').value.trim();
   const out=document.getElementById('wd-st');
   if(!u){out.style.color='#ff5252';out.innerText='Введите ваш @username в Telegram!';return;}
@@ -391,7 +390,7 @@ document.getElementById('b-spin').onclick=()=>{
   if(free)st.fspin=todayStr();else{st.cr-=cost;st.paidSpins=(st.paidSpins||0)+1;}
   spinning=true;document.getElementById('rl-res').innerText='Крутим...';
   for(let i=0;i<6;i++)document.getElementById('rl-'+i).classList.remove('win','act');
-  const w=[0,0,0,1,1,2,2,3,4,5,5],win=w[Math.floor(Math.random()*w.length)];
+  const w=new Array(0,0,0,1,1,2,3,3,4,5,5,5),win=w.at(Math.floor(Math.random()*w.length));
   let step=0,tot=18+win;
   const t=setInterval(()=>{
     for(let i=0;i<6;i++)document.getElementById('rl-'+i).classList.remove('act');
@@ -426,7 +425,7 @@ document.getElementById('close-h').onclick=()=>document.getElementById('hmod').c
 document.getElementById('rs').onclick=()=>{
   if(st.ri>=RID.length)return;
   const a=document.getElementById('ra').value.trim().toLowerCase();
-  if(RID[st.ri].a.includes(a)){const rw=Math.floor(RID[st.ri].r*pb());st.b+=rw;st.tot+=rw;st.ri++;document.getElementById('ra').value='';document.getElementById('rst').innerText=`Верно! +${fmt(rw)} массы!`;save();ui();}
+  if(RID.at(st.ri).a.includes(a)){const rw=Math.floor(RID.at(st.ri).r*pb());st.b+=rw;st.tot+=rw;st.ri++;document.getElementById('ra').value='';document.getElementById('rst').innerText=`Верно! +${fmt(rw)} массы!`;save();ui();}
   else document.getElementById('rst').innerText='Неверно, попробуйте ещё!';
 };
 
@@ -449,8 +448,12 @@ setInterval(()=>{
   if(bt>0&&--bt===0){bm=1;document.getElementById('b-ad').innerText='🎬 Реклама: x2 на 40с';}
   else if(bt>0)document.getElementById('b-ad').innerText=`⏳ Буст x${bm}: ${bt}с`;
   if(et>0){document.getElementById('evt').innerText=--et;if(et===0){em=1;document.body.classList.remove('winter');document.getElementById('snow-box').classList.add('hide');document.getElementById('evb').classList.add('hide');}}
-if(ecd>0){ecd--;document.getElementById('b-ev').innerText=ecd>0?❄️ ${ecd}с:'❄️ Зима';}
-if(cm.classList.contains('hide')&&Math.random()<.03){cm.classList.remove('hide');setTimeout(()=>cm.classList.add('hide'),7000);}
-save();ui();
+  if(ecd>0){ecd--;document.getElementById('b-ev').innerText=ecd>0?`❄️ ${ecd}с`:'❄️ Зима';}
+  if(cm.classList.contains('hide')&&Math.random()<.03){cm.classList.remove('hide');setTimeout(()=>cm.classList.add('hide'),7000);}
+  save();ui();
 },1000);
+
 ui();
+</script>
+</body>
+</html>
