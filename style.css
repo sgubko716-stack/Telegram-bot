@@ -1,272 +1,392 @@
-const tg = window.Telegram ? window.Telegram.WebApp : null;
-if (tg && tg.expand) tg.expand();
+const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+if(tg && tg.expand) tg.expand();
 
-const ADSGRAM_BLOCK_ID = "ВПИШИТЕ_СЮДА_BLOCK_ID";
-const AdController = (window.Adsgram && ADSGRAM_BLOCK_ID !== "ВПИШИТЕ_СЮДА_BLOCK_ID")
-    ? window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID })
-    : null;
-
-const RANKS = [
-    { lvl: 1, name: "Пробирка", desc: "Зарождение материи в стекле", xp: 250, skin: "🧪" },
-    { lvl: 2, name: "Перегонный куб", desc: "Алхимический синтез элементов", xp: 1500, skin: "⚗️" },
-    { lvl: 3, name: "Спираль ДНК", desc: "Формирование живых молекул", xp: 8000, skin: "🧬" },
-    { lvl: 4, name: "Атомное ядро", desc: "Контроль ядерного распада", xp: 40000, skin: "⚛️" },
-    { lvl: 5, name: "Плазменный шар", desc: "Энергия чистой плазмы", xp: 180000, skin: "🔮" },
-    { lvl: 6, name: "Астероид", desc: "Выход на орбиту космоса", xp: 750000, skin: "☄️" },
-    { lvl: 7, name: "Планета Земля", desc: "Масса обитаемого мира", xp: 3000000, skin: "🌍" },
-    { lvl: 8, name: "Газовый гигант", desc: "Гравитация уровня Юпитера", xp: 12000000, skin: "🪐" },
-    { lvl: 9, name: "Жёлтый карлик", desc: "Термоядерная печь звезды", xp: 50000000, skin: "☀️" },
-    { lvl: 10, name: "Голубой сверхгигант", desc: "Свет миллионов солнц", xp: 250000000, skin: "🌟" },
-    { lvl: 11, name: "Сверхновая", desc: "Взрыв космического масштаба", xp: 1200000000, skin: "💥" },
-    { lvl: 12, name: "Нейтронная звезда", desc: "Сверхплотная материя", xp: 6000000000, skin: "💫" },
-    { lvl: 13, name: "Галактика", desc: "Миллиарды звёздных систем", xp: 30000000000, skin: "🌌" },
-    { lvl: 14, name: "Квазар", desc: "Самый яркий маяк Вселенной", xp: 180000000000, skin: "🌀" },
-    { lvl: 15, name: "TON 618", desc: "Ультрамассивная чёрная дыра (66 млрд масс Солнца)", xp: 1200000000000, skin: "🕳️" }
+const RANKS=[
+  {l:1,n:"Пробирка",s:"🧪",x:0,d:"Зарождение материи"},
+  {l:2,n:"Перегонный куб",s:"⚗️",x:500,d:"Алхимический синтез"},
+  {l:3,n:"Спираль ДНК",s:"🧬",x:2500,d:"Формирование молекул"},
+  {l:4,n:"Атомное ядро",s:"⚛️",x:12000,d:"Контроль распада"},
+  {l:5,n:"Плазма",s:"🔥",x:60000,d:"Энергия звёздного ветра"},
+  {l:6,n:"Астероид",s:"🪨",x:250000,d:"Выход в открытый космос"},
+  {l:7,n:"Планета Земля",s:"🌍",x:1e6,d:"Масса обитаемого мира"},
+  {l:8,n:"Газовый гигант",s:"🪐",x:5e6,d:"Гравитация Юпитера"},
+  {l:9,n:"Жёлтый карлик",s:"☀️",x:2.5e7,d:"Термоядерная реакция"},
+  {l:10,n:"Сверхгигант",s:"🌟",x:1.5e8,d:"Свет миллионов солнц"},
+  {l:11,n:"Сверхновая",s:"💥",x:1e9,d:"Космический взрыв"},
+  {l:12,n:"Нейтронная звезда",s:"💫",x:8e9,d:"Сверхплотное ядро"},
+  {l:13,n:"Галактика",s:"🌌",x:6e10,d:"Миллиарды звёзд"},
+  {l:14,n:"Квазар",s:"🌀",x:5e11,d:"Самый яркий маяк Вселенной"},
+  {l:15,n:"TON 618",s:"⚫",x:5e12,d:"Чёрная дыра (66 млрд солнц)"}
 ];
-let state = JSON.parse(localStorage.getItem('taplab_space_v3')) || {
-    balance: 0, totalEarned: 0, totalClicks: 0, cometsCaught: 0, prestiges: 0,
-    xp: 0, energy: 200, crystals: 0, riddleIndex: 0,
-    levels: { pipette: 0, battery: 0, burner: 0, centrifuge: 0, reactor: 0, laser: 0, collider: 0, planetforge: 0, dyson: 0, starengine: 0, quasarcore: 0, ton618core: 0 },
-    claimedQuests: [], lastDailyDate: "", dailyStreak: 0, lastOnline: Date.now()
+
+const UPG=[
+  {id:"p1",n:"Точная пипетка",i:"💧",t:"c",c:15,v:1},
+  {id:"p2",n:"Бак энергии",i:"🔋",t:"e",c:40,v:60},
+  {id:"p3",n:"Горелка",i:"🔥",t:"a",c:60,v:2},
+  {id:"p4",n:"Центрифуга",i:"🌀",t:"a",c:250,v:8},
+  {id:"p5",n:"Реактор",i:"☢️",t:"a",c:1100,v:32},
+  {id:"p6",n:"Грави-луч",i:"⚡",t:"c",c:2500,v:15},
+  {id:"p7",n:"Коллайдер",i:"⚛️",t:"a",c:8500,v:180},
+  {id:"p8",n:"Кузница планет",i:"🪐",t:"a",c:45000,v:950},
+  {id:"p9",n:"Сфера Дайсона",i:"☀️",t:"a",c:280000,v:5200},
+  {id:"p10",n:"Ядро Квазара",i:"🌌",t:"a",c:1.8e6,v:32000},
+  {id:"p11",n:"Горизонт TON 618",i:"🕳️",t:"a",c:1.5e7,v:210000}
+];
+
+const QST=[
+  {id:"q1",n:"Первая капля",d:"Накопить 500 массы",t:"tot",g:500,r:250},
+  {id:"q2",n:"Юный физик",d:"Сделать 100 тапов",t:"clk",g:100,r:600},
+  {id:"q3",n:"Автоматизация",d:"Достичь 50/с автодохода",t:"cps",g:50,r:2500},
+  {id:"q4",n:"Охотник за кометами",d:"Поймать 3 кометы",t:"cmt",g:3,r:8000},
+  {id:"q5",n:"Масса Земли",d:"Накопить 1M массы",t:"tot",g:1e6,r:150000},
+  {id:"q6",n:"Сердце Галактики",d:"Накопить 60B массы",t:"tot",g:6e10,r:5e9},
+  {id:"q7",n:"Масса TON 618",d:"Накопить 5T массы",t:"tot",g:5e12,r:5e11}
+];
+
+const DAILY_POOL=[
+  {id:"d_clk1",n:"Разминка пальцев",d:"Сделать 150 тапов сегодня",t:"d_clk",g:150,r:1500},
+  {id:"d_clk2",n:"Мастер клика",d:"Сделать 500 тапов сегодня",t:"d_clk",g:500,r:6000},
+  {id:"d_upg1",n:"Модернизация",d:"Купить 3 улучшения сегодня",t:"d_upg",g:3,r:2500},
+  {id:"d_upg2",n:"Инженер дня",d:"Купить 8 улучшений сегодня",t:"d_upg",g:8,r:9000},
+  {id:"d_cmt1",n:"Ловец звёзд",d:"Поймать 1 комету сегодня",t:"d_cmt",g:1,r:4000},
+  {id:"d_ad1",n:"Ускорение",d:"Активировать буст рекламы",t:"d_ad",g:1,r:3000},
+  {id:"d_mas1",n:"Сбор образцов",d:"Собрать 10 000 массы за день",t:"d_mas",g:10000,r:5000}
+];
+
+const MONTHLY_POOL=[
+  {id:"m_clk",n:"Титан клика",d:"Сделать 15 000 тапов за месяц",t:"m_clk",g:15000,r:15},
+  {id:"m_upg",n:"Архитектор Вселенной",d:"Купить 100 улучшений за месяц",t:"m_upg",g:100,r:20},
+  {id:"m_cmt",n:"Повелитель комет",d:"Поймать 25 комет за месяц",t:"m_cmt",g:25,r:25},
+  {id:"m_prs",n:"Мастер коллапса",d:"Совершить 3 коллапса за месяц",t:"m_prs",g:3,r:30},
+  {id:"m_mas",n:"Галактический масштаб",d:"Собрать 1B массы за месяц",t:"m_mas",g:1e9,r:25}
+];
+
+const RID=[
+  {q:"Самая массивная чёрная дыра во Вселенной?",a:["ton 618","ton618","тон 618","тон618"],r:5000},
+  {q:"Самая большая планета Солнечной системы?",a:["юпитер"],r:15000},
+  {q:"Ближайшая к Земле звезда?",a:["солнце"],r:40000},
+  {q:"Как называется наша галактика?",a:["млечный путь"],r:100000}
+];
+
+const todayStr = () => new Date().toISOString().slice(0,10);
+const monthStr = () => new Date().toISOString().slice(0,7);
+
+let def = {
+  b:0,tot:0,clk:0,cmt:0,prs:0,cr:0,xp:0,en:200,ri:0,
+  lv:{p1:0,p2:0,p3:0,p4:0,p5:0,p6:0,p7:0,p8:0,p9:0,p10:0,p11:0},
+  cq:[],
+  dd:"",dq:[],dp:{d_clk:0,d_upg:0,d_cmt:0,d_ad:0,d_mas:0},dc:[],
+  mm:"",mq:[],mp:{m_clk:0,m_upg:0,m_cmt:0,m_prs:0,m_mas:0},mc:[]
 };
 
-let boostMultiplier = 1, boostTimer = 0, eventMultiplier = 1, eventTimer = 0;
+let legacyKey = null;
 
-function getPrestigeBonus() { return 1 + (state.crystals * 0.25); }
-function getMaxEnergy() { return 200 + (state.levels.battery * 60); }
-function getClickPower() {
-    let base = 2 + (state.levels.pipette * 2) + (state.levels.laser * 120);
-    return Math.floor(base * getPrestigeBonus() * boostMultiplier * eventMultiplier);
-}
-function getCPS() {
-    let base = 0;
-    UPGRADES.forEach(u => { if (u.type === "auto") base += state.levels[u.id] * u.power; });
-    return Math.floor(base * getPrestigeBonus() * boostMultiplier * eventMultiplier);
-}
-function formatNum(n) {
-    n = Math.floor(n);
-    if (n >= 1e24) return (n / 1e24).toFixed(2) + "Sp";
-    if (n >= 1e21) return (n / 1e21).toFixed(2) + "Sx";
-    if (n >= 1e18) return (n / 1e18).toFixed(2) + "Qi";
-    if (n >= 1e15) return (n / 1e15).toFixed(2) + "Qa";
-    if (n >= 1e12) return (n / 1e12).toFixed(2) + "T";
-    if (n >= 1e9) return (n / 1e9).toFixed(2) + "B";
-    if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
-    if (n >= 1e4) return (n / 1e3).toFixed(1) + "K";
-    return n;
-}
-function getUpgradeCost(u) { return Math.floor(u.baseCost * Math.pow(1.56, state.levels[u.id])); }
-function getCurrentRank() {
-    for (let i = RANKS.length - 1; i >= 0; i--) {
-        if (state.xp >= (i === 0 ? 0 : RANKS[i - 1].xp)) return RANKS[i];
-    }
-    return RANKS[0];
-}
-function getPendingCrystals() {
-    return state.totalEarned < 100000 ? 0 : Math.floor(Math.sqrt(state.totalEarned / 100000));
+function mergeState(parsed){
+  if(!parsed || typeof parsed !== 'object') return;
+  st = Object.assign({}, def, st, parsed);
+  st.lv = Object.assign({}, def.lv, st.lv, parsed.lv || {});
+  st.dp = Object.assign({}, def.dp, st.dp, parsed.dp || {});
+  st.mp = Object.assign({}, def.mp, st.mp, parsed.mp || {});
+  if(!Array.isArray(st.cq)) st.cq = [];
+  if(!Array.isArray(st.dq)) st.dq = [];
+  if(!Array.isArray(st.dc)) st.dc = [];
+  if(!Array.isArray(st.mq)) st.mq = [];
+  if(!Array.isArray(st.mc)) st.mc = [];
 }
 
-function updateUI() {
-    const rank = getCurrentRank();
-    const maxEn = getMaxEnergy();
-    document.getElementById('rank-name').innerText = `Ур. ${rank.lvl}/15: ${rank.name}`;
-    document.getElementById('stage-desc').innerText = rank.desc;
-    document.getElementById('flask-skin').innerText = rank.skin;
-    document.getElementById('crystal-badge').innerText = `💎 ${state.crystals} (+${state.crystals * 25}%)`;
+function loadAllLocal(){
+  let best = {};
+  let maxScore = -1;
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i);
+    try{
+      const obj = JSON.parse(localStorage.getItem(k));
+      if(obj && typeof obj === 'object' && ('tot' in obj || 'b' in obj || 'lv' in obj)){
+        const score = (obj.tot || 0) + (obj.cr || 0)*100000 + (obj.clk || 0);
+        if(k !== 'taplab_save' && k !== 'taplab_v2') legacyKey = k;
+        if(score >= maxScore){
+          maxScore = score;
+          best = obj;
+        }
+      }
+    }catch(e){}
+  }
+  return best;
+}
 
-    const glowEl = document.getElementById('main-flask');
-    rank.lvl === 15 ? glowEl.classList.add('ton618') : glowEl.classList.remove('ton618');
+let st = Object.assign({}, def);
+mergeState(loadAllLocal());
 
-    const prevXp = rank.lvl === 1 ? 0 : RANKS[rank.lvl - 2].xp;
-    const progress = Math.min(100, Math.max(0, ((state.xp - prevXp) / (rank.xp - prevXp)) * 100));
-    document.getElementById('xp-fill').style.width = progress + "%";
-    document.getElementById('xp-text').innerText = `${formatNum(state.xp)} / ${formatNum(rank.xp)} XP`;
+let cloudTick = 0;
+function save(){
+  const data = JSON.stringify(st);
+  try{
+    localStorage.setItem('taplab_save', data);
+    localStorage.setItem('taplab_v2', data);
+    if(legacyKey) localStorage.setItem(legacyKey, data);
+  }catch(e){}
+  cloudTick++;
+  if(cloudTick >= 10 && tg && tg.CloudStorage){
+    cloudTick = 0;
+    try{ tg.CloudStorage.setItem('taplab_cloud', data); }catch(e){}
+  }
+}
 
-    document.getElementById('balance').innerText = formatNum(state.balance);
-    document.getElementById('cps').innerText = formatNum(getCPS());
-    document.getElementById('click-val').innerText = formatNum(getClickPower());
-    document.getElementById('energy').innerText = Math.floor(state.energy);
-    document.getElementById('max-energy').innerText = maxEn;
-    document.getElementById('energy-fill').style.width = (state.energy / maxEn * 100) + "%";
+function checkTimers(){
+  const td = todayStr();
+  if(st.dd !== td){
+    st.dd = td;
+    st.dp = {d_clk:0,d_upg:0,d_cmt:0,d_ad:0,d_mas:0};
+    st.dc = [];
+    st.dq = [...DAILY_POOL].sort(()=>Math.random()-0.5).slice(0,3).map(x=>x.id);
+  }
+  const tm = monthStr();
+  if(st.mm !== tm){
+    st.mm = tm;
+    st.mp = {m_clk:0,m_upg:0,m_cmt:0,m_prs:0,m_mas:0};
+    st.mc = [];
+    st.mq = [...MONTHLY_POOL].sort(()=>Math.random()-0.5).slice(0,3).map(x=>x.id);
+  }
+}
+checkTimers();
 
-    const pending = getPendingCrystals();
-    const pBtn = document.getElementById('prestige-btn');
-    pBtn.classList.toggle('disabled', pending <= 0);
-    pBtn.innerText = pending > 0 ? `🕳️ Коллапсировать: +${pending} 💎` : `Нужно 100K ⚛️ для коллапса`;
+let bm=1,bt=0,em=1,et=0;
+function pb(){return 1+(st.cr*0.25);}
+function men(){return 200+(st.lv.p2*60);}
+function ckp(){return Math.floor((2+st.lv.p1+(st.lv.p6*15))*pb()*bm*em);}
+function cps(){
+  let s=0;
+  UPG.forEach(u=>{if(u.t==="a") s+=(st.lv[u.id]||0)*u.v;});
+  return Math.floor(s*pb()*bm*em);
+}
+function fmt(n){
+  n=Math.floor(n);
+  if(n>=1e15)return(n/1e15).toFixed(2)+"Q";
+  if(n>=1e12)return(n/1e12).toFixed(2)+"T";
+  if(n>=1e9)return(n/1e9).toFixed(2)+"B";
+  if(n>=1e6)return(n/1e6).toFixed(2)+"M";
+  if(n>=1e4)return(n/1e3).toFixed(1)+"K";
+  return n.toString();
+}
+function rk(){
+  for(let i=RANKS.length-1;i>=0;i--) if(st.xp>=RANKS[i].x) return RANKS[i];
+  return RANKS[0];
+   }
+   function ui(){
+  checkTimers();
+  const r=rk(),me=men();
+  document.getElementById('rk').innerText=`${r.s} Ур. ${r.l}: ${r.n}`;
+  document.getElementById('desc').innerText=r.d;
+  document.getElementById('skin').innerText=r.s;
+  document.getElementById('cr').innerText=fmt(st.cr);
+  const nx=RANKS[r.l]?RANKS[r.l].x:r.x;
+  const pct=r.l>=RANKS.length?100:Math.min(100,((st.xp-r.x)/(nx-r.x))*100);
+  document.getElementById('xpf').style.width=pct+"%";
+  document.getElementById('bal').innerText=fmt(st.b);
+  document.getElementById('cps').innerText=fmt(cps());
+  document.getElementById('ckv').innerText=fmt(ckp());
+  document.getElementById('en').innerText=Math.floor(st.en);
+  document.getElementById('men').innerText=me;
+  document.getElementById('enf').style.width=Math.min(100,(st.en/me)*100)+"%";
 
-    renderShop(); renderQuests(); renderRiddle(); renderDailyBox();
-    state.lastOnline = Date.now();
-    localStorage.setItem('taplab_space_v3', JSON.stringify(state));
-    }
-function renderShop() {
-    const container = document.getElementById('shop-list');
-    container.innerHTML = '';
-    UPGRADES.forEach(u => {
-        const cost = getUpgradeCost(u);
-        const canBuy = state.balance >= cost;
-        const div = document.createElement('div');
-        div.className = 'card-item';
-        div.innerHTML = `<div class="item-left"><div class="item-emoji">${u.icon}</div><div><div class="item-name">${u.name} <span style="color:#00e676">[Ур. ${state.levels[u.id]}]</span></div><div class="item-desc">${u.desc}</div></div></div><div class="buy-badge ${canBuy ? '' : 'locked'}">${formatNum(cost)} ⚛️</div>`;
-        div.onclick = () => {
-            if (state.balance >= cost) {
-                state.balance -= cost; state.levels[u.id]++; state.xp += 15 + (state.levels[u.id] * 5);
-                if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-                updateUI();
-            }
-        };
-        container.appendChild(div);
+  const pend=st.tot<100000?0:Math.floor(Math.sqrt(st.tot/100000));
+  document.getElementById('b-pr').innerText=`Коллапсировать: +${fmt(pend)} 💎`;
+
+  if(st.ri<RID.length){
+    document.getElementById('rq').innerText=RID[st.ri].q;
+  }else{
+    document.getElementById('rq').innerText="Все тайны Вселенной разгаданы!";
+  }
+
+  const sl=document.getElementById('l-shop');
+  sl.innerHTML="";
+  UPG.forEach(u=>{
+    const lv=st.lv[u.id]||0;
+    const c=Math.floor(u.c*Math.pow(1.56,lv));
+    const d=document.createElement('div');
+    d.className="card";
+    const info=u.t==="a"?`+${fmt(u.v)}/с`:(u.t==="c"?`+${fmt(u.v)} тап`:`+${u.v} энерг.`);
+    d.innerHTML=`<div class="il"><div class="em">${u.i}</div><div><div class="nm">${u.n} <span style="color:#40c4ff">Ур.${lv}</span></div><div class="ds">${info}</div></div></div><button class="buy ${st.b<c?'lk':''}">${fmt(c)}</button>`;
+    d.querySelector('button').onclick=()=>{
+      if(st.b>=c){st.b-=c;st.lv[u.id]=lv+1;st.dp.d_upg++;st.mp.m_upg++;save();ui();}
+    };
+    sl.appendChild(d);
+  });
+
+  const ql=document.getElementById('l-qst');
+  ql.innerHTML=`<div class="sec-t">📅 Ежедневные задания (сброс в 00:00)</div>`;
+  st.dq.forEach(id=>{
+    const q=DAILY_POOL.find(x=>x.id===id);
+    if(!q)return;
+    const cl=st.dc.includes(q.id);
+    const cur=Math.min(q.g,st.dp[q.t]||0);
+    const rd=cur>=q.g&&!cl;
+    const rw=Math.floor(q.r*pb());
+    const d=document.createElement('div');
+    d.className="card";
+    d.innerHTML=`<div><div class="nm">${q.n} (${fmt(cur)}/${fmt(q.g)})</div><div class="ds">${q.d} • Награда: +${fmt(rw)}</div></div><button class="buy ${cl?'dn':(rd?'':'lk')}">${cl?'Готово':(rd?'Забрать':'В пути')}</button>`;
+    d.querySelector('button').onclick=()=>{
+      if(rd){st.dc.push(q.id);st.b+=rw;st.tot+=rw;save();ui();}
+    };
+    ql.appendChild(d);
+  });
+
+  const msep=document.createElement('div');
+  msep.className="sec-t";
+  msep.style.marginTop="10px";
+  msep.style.color="#ea80fc";
+  msep.innerText="🌙 Месячные задания (сброс 1-го числа)";
+  ql.appendChild(msep);
+
+  st.mq.forEach(id=>{
+    const q=MONTHLY_POOL.find(x=>x.id===id);
+    if(!q)return;
+    const cl=st.mc.includes(q.id);
+    const cur=Math.min(q.g,st.mp[q.t]||0);
+    const rd=cur>=q.g&&!cl;
+    const d=document.createElement('div');
+    d.className="card";
+    d.innerHTML=`<div><div class="nm">${q.n} (${fmt(cur)}/${fmt(q.g)})</div><div class="ds">${q.d} • Награда: +${q.r} 💎</div></div><button class="buy ${cl?'dn':(rd?'':'lk')}">${cl?'Готово':(rd?'Забрать':'В пути')}</button>`;
+    d.querySelector('button').onclick=()=>{
+      if(rd){st.mc.push(q.id);st.cr+=q.r;save();ui();}
+    };
+    ql.appendChild(d);
+  });
+
+  const sep=document.createElement('div');
+  sep.className="sec-t";
+  sep.style.marginTop="10px";
+  sep.innerText="🏆 Достижения эволюции";
+  ql.appendChild(sep);
+
+  QST.forEach(q=>{
+    const cl=st.cq.includes(q.id);
+    const v=q.t==="tot"?st.tot:(q.t==="clk"?st.clk:(q.t==="cmt"?st.cmt:cps()));
+    const rd=v>=q.g&&!cl;
+    const d=document.createElement('div');
+    d.className="card";
+    d.innerHTML=`<div><div class="nm">${q.n}</div><div class="ds">${q.d} • +${fmt(q.r)}</div></div><button class="buy ${cl?'dn':(rd?'':'lk')}">${cl?'Готово':(rd?'Забрать':'В пути')}</button>`;
+    d.querySelector('button').onclick=()=>{
+      if(rd){st.cq.push(q.id);st.b+=q.r;st.tot+=q.r;save();ui();}
+    };
+    ql.appendChild(d);
+  });
+}
+
+document.getElementById('tap').addEventListener('pointerdown',e=>{
+  if(st.en<1)return;
+  st.en--;
+  const v=ckp();
+  st.b+=v;st.tot+=v;st.xp+=v;st.clk++;
+  st.dp.d_clk++;st.dp.d_mas+=v;
+  st.mp.m_clk++;st.mp.m_mas+=v;
+  const f=document.createElement('div');
+  f.className='flt';
+  f.innerText='+'+fmt(v);
+  f.style.left=(e.clientX-15)+'px';
+  f.style.top=(e.clientY-20)+'px';
+  document.body.appendChild(f);
+  setTimeout(()=>f.remove(),800);
+  if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light');
+  save();ui();
+});
+
+document.querySelectorAll('.nb').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('act'));
+    document.querySelectorAll('.nb').forEach(b=>b.classList.remove('act'));
+    document.getElementById(btn.dataset.t).classList.add('act');
+    btn.classList.add('act');
+    ui();
+  };
+});
+
+document.getElementById('open-h').onclick=()=>document.getElementById('hmod').classList.remove('hide');
+document.getElementById('close-h').onclick=()=>document.getElementById('hmod').classList.add('hide');
+
+document.getElementById('rs').onclick=()=>{
+  if(st.ri>=RID.length)return;
+  const ans=document.getElementById('ra').value.trim().toLowerCase();
+  if(RID[st.ri].a.includes(ans)){
+    const rw=Math.floor(RID[st.ri].r*pb());
+    st.b+=rw;st.tot+=rw;st.ri++;
+    document.getElementById('ra').value='';
+    document.getElementById('rst').innerText=`Верно! Получено +${fmt(rw)} массы!`;
+    save();ui();
+  }else{
+    document.getElementById('rst').innerText='Неверно, попробуйте ещё раз!';
+  }
+};
+
+document.getElementById('b-pr').onclick=()=>{
+  const pend=st.tot<100000?0:Math.floor(Math.sqrt(st.tot/100000));
+  if(pend>0&&confirm(`Совершить коллапс за +${fmt(pend)} 💎? Весь текущий прогресс сбросится.`)){
+    st.cr+=pend;st.prs++;st.mp.m_prs++;st.b=0;st.tot=0;st.xp=0;st.en=200;
+    for(let k in st.lv)st.lv[k]=0;
+    save();ui();
+  }
+};
+
+document.getElementById('b-ev').onclick=()=>{
+  if(et>0)return;
+  em=3;et=25;
+  document.getElementById('evb').classList.remove('hide');
+  ui();
+};
+
+document.getElementById('b-ad').onclick=()=>{
+  if(bt>0)return;
+  bm=2;bt=40;
+  st.dp.d_ad++;
+  save();ui();
+};
+
+const cm=document.getElementById('comet');
+cm.onclick=()=>{
+  const bn=Math.max(500,cps()*20,ckp()*25);
+  st.b+=bn;st.tot+=bn;st.cmt++;
+  st.dp.d_cmt++;st.dp.d_mas+=bn;
+  st.mp.m_cmt++;st.mp.m_mas+=bn;
+  cm.classList.add('hide');
+  save();ui();
+};
+
+if(tg && tg.CloudStorage){
+  try{
+    tg.CloudStorage.getItem('taplab_cloud',(err,val)=>{
+      if(!err && val){
+        try{
+          const cObj = JSON.parse(val);
+          if((cObj.tot || 0) > (st.tot || 0) || (cObj.cr || 0) > (st.cr || 0)){
+            mergeState(cObj);
+            save();ui();
+          }
+        }catch(e){}
+      }
     });
+  }catch(e){}
 }
 
-function renderQuests() {
-    const container = document.getElementById('quests-list');
-    container.innerHTML = '';
-    QUESTS.forEach(q => {
-        const claimed = state.claimedQuests.includes(q.id);
-        let val = q.type === "total" ? state.totalEarned : (q.type === "clicks" ? state.totalClicks : (q.type === "comets" ? state.cometsCaught : (q.type === "prestiges" ? state.prestiges : getCPS())));
-        const ready = val >= q.target && !claimed;
-        const div = document.createElement('div');
-        div.className = 'card-item';
-        div.innerHTML = `<div class="item-left"><div class="item-emoji">${claimed ? '✅' : '🏆'}</div><div><div class="item-name">${q.name}</div><div class="item-desc">${q.desc} (${formatNum(Math.min(val, q.target))}/${formatNum(q.target)})</div></div></div><div class="buy-badge ${claimed ? 'done' : (ready ? '' : 'locked')}">${claimed ? 'Готово' : '+' + formatNum(q.reward) + ' ⚛️'}</div>`;
-        div.onclick = () => {
-            if (ready) {
-                state.claimedQuests.push(q.id); state.balance += q.reward; state.xp += 250;
-                if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-                updateUI();
-            }
-        };
-        container.appendChild(div);
-    });
-}
+setInterval(()=>{
+  const c=cps(),me=men();
+  if(c>0){st.b+=c;st.tot+=c;st.xp+=c;st.dp.d_mas+=c;st.mp.m_mas+=c;}
+  if(st.en<me)st.en=Math.min(me,st.en+Math.max(1,Math.floor(me*0.015)));
+  if(bt>0){
+    bt--;
+    document.getElementById('b-ad').innerText=`⏳ Буст x2: ${bt}с`;
+    if(bt===0){bm=1;document.getElementById('b-ad').innerText='🎬 Реклама: x2 на 40с';}
+  }
+  if(et>0){
+    et--;
+    document.getElementById('evt').innerText=et;
+    if(et===0){em=1;document.getElementById('evb').classList.add('hide');}
+  }
+  if(cm.classList.contains('hide')&&Math.random()<0.04){
+    cm.classList.remove('hide');
+    setTimeout(()=>cm.classList.add('hide'),7000);
+  }
+  save();ui();
+},1000);
 
-function renderRiddle() {
-    const qEl = document.getElementById('riddle-question');
-    if (state.riddleIndex >= RIDDLES.length) {
-        qEl.innerText = "🎉 Вы разгадали все космические шифры!";
-        document.querySelector('.riddle-input-row').classList.add('hidden');
-    } else {
-        const r = RIDDLES[state.riddleIndex];
-        qEl.innerText = `Загадка #${state.riddleIndex + 1}: ${r.q} (Награда: +${formatNum(r.reward)} ⚛️)`;
-    }
-}
-
-document.getElementById('riddle-submit').addEventListener('click', () => {
-    if (state.riddleIndex >= RIDDLES.length) return;
-    const input = document.getElementById('riddle-answer').value.trim().toLowerCase();
-    const r = RIDDLES[state.riddleIndex];
-    const statusEl = document.getElementById('riddle-status');
-    if (r.a.includes(input)) {
-        const rew = Math.floor(r.reward * getPrestigeBonus());
-        state.balance += rew; state.totalEarned += rew; state.riddleIndex++;
-        document.getElementById('riddle-answer').value = '';
-        statusEl.innerText = `✅ Верно! Получено +${formatNum(rew)} ⚛️!`;
-        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-        updateUI();
-    } else {
-        statusEl.innerText = "❌ Неверный шифр, попробуйте ещё раз!";
-    }
-});
-
-function renderDailyBox() {
-    const box = document.getElementById('daily-box');
-    const today = new Date().toDateString();
-    const canClaim = state.lastDailyDate !== today;
-    const reward = Math.floor((1000 * (state.dailyStreak + 1)) * getPrestigeBonus());
-    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><div><b>🎁 Ежедневный подарок (День ${state.dailyStreak + 1})</b><div style="font-size:11px;color:#80cbc4;">Награда: +${formatNum(reward)} ⚛️</div></div><button class="buy-badge ${canClaim ? '' : 'done'}" onclick="claimDaily()">${canClaim ? 'Забрать' : 'Забрано'}</button></div>`;
-}
-
-function claimDaily() {
-    const today = new Date().toDateString();
-    if (state.lastDailyDate === today) return;
-    const reward = Math.floor((1000 * (state.dailyStreak + 1)) * getPrestigeBonus());
-    state.balance += reward; state.totalEarned += reward; state.dailyStreak++; state.lastDailyDate = today;
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-    updateUI();
-}
-
-document.getElementById('main-flask').addEventListener('pointerdown', (e) => {
-    if (state.energy >= 1) {
-        const gain = getClickPower();
-        state.balance += gain; state.totalEarned += gain; state.totalClicks++;
-        state.xp += Math.max(1, Math.floor(Math.log10(gain + 10))); state.energy -= 1;
-        if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-        const el = document.createElement('div');
-        el.className = 'floating'; el.innerText = `+${formatNum(gain)}`;
-        el.style.left = (e.clientX - 15) + 'px'; el.style.top = (e.clientY - 35) + 'px';
-        document.body.appendChild(el); setTimeout(() => el.remove(), 750);
-        updateUI();
-    }
-});
-
-document.getElementById('random-event-btn').addEventListener('click', () => {
-    if (eventTimer > 0) return alert('Событие уже активно!');
-    eventMultiplier = 3; eventTimer = 25;
-    document.getElementById('event-banner').classList.remove('hidden');
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-});
-
-const cometEl = document.getElementById('comet');
-cometEl.addEventListener('pointerdown', () => {
-    const bonus = Math.max(500, getCPS() * 45);
-    state.balance += bonus; state.totalEarned += bonus; state.cometsCaught++;
-    cometEl.classList.add('hidden');
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-    alert(`☄️ Комета поймана! Награда: +${formatNum(bonus)} ⚛️!`);
-    updateUI();
-});
-
-setInterval(() => {
-    if (cometEl.classList.contains('hidden') && Math.random() < 0.35) {
-        cometEl.classList.remove('hidden');
-        setTimeout(() => cometEl.classList.add('hidden'), 5800);
-    }
-}, 25000);
-
-document.getElementById('prestige-btn').addEventListener('click', () => {
-    const pending = getPendingCrystals();
-    if (pending > 0 && confirm(`Совершить коллапс ради +${pending} 💎?`)) {
-        state.crystals += pending; state.prestiges++;
-        state.balance = 0; state.totalEarned = 0; state.energy = 200;
-        for (let k in state.levels) state.levels[k] = 0;
-        updateUI();
-    }
-});
-
-const boostBtn = document.getElementById('ad-boost-btn');
-function activateBoost() {
-    const bonus = Math.max(500, getCPS() * 60);
-    state.balance += bonus; state.totalEarned += bonus;
-    state.energy = getMaxEnergy(); boostMultiplier = 2; boostTimer = 60;
-    boostBtn.classList.add('active-boost'); updateUI();
-}
-boostBtn.addEventListener('click', () => {
-    if (boostTimer > 0) return;
-    AdController ? AdController.show().then(() => activateBoost()).catch(() => alert('Реклама не досмотрена')) : activateBoost();
-});
-
-function switchTab(tabName, btn) {
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-    document.getElementById('tab-' + tabName).classList.add('active');
-    btn.classList.add('active');
-}
-function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-
-setInterval(() => {
-    const cps = getCPS(); const maxEn = getMaxEnergy();
-    if (cps > 0) { state.balance += cps; state.totalEarned += cps; state.xp += Math.max(1, Math.floor(Math.log10(cps + 10))); }
-    if (state.energy < maxEn) { state.energy = Math.min(maxEn, state.energy + (maxEn * 0.015)); }
-    if (boostTimer > 0) {
-        boostTimer--; boostBtn.innerText = `🔥 x2 (${boostTimer}с)`;
-        if (boostTimer === 0) { boostMultiplier = 1; boostBtn.classList.remove('active-boost'); boostBtn.innerText = "📺 Реклама: x2 на 60с"; }
-    }
-    if (eventTimer > 0) {
-        eventTimer--; document.getElementById('event-banner').innerText = `🌠 Метеоритный дождь x3 (${eventTimer} сек)!`;
-        if (eventTimer === 0) { eventMultiplier = 1; document.getElementById('event-banner').classList.add('hidden'); }
-    }
-    updateUI();
-}, 1000);
-
-updateUI();
-                                                                                                                                      
+ui();
+    
