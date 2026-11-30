@@ -51,8 +51,7 @@ body.winter .glow{background:radial-gradient(circle,rgba(38,198,218,.35),rgba(17
 .t-ps{background:rgba(0,176,255,.2);color:#40c4ff;border:1px solid rgba(0,176,255,.4)}
 .stem{width:3px;height:14px;background:linear-gradient(180deg,#7c4dff,#40c4ff)}
 .stem.lk{background:rgba(255,255,255,.15)}
-.node{width:100%;background:rgba(16,24,46,.94);border:1.5px solid #40c4ff;border-radius:11px;padding:7px 4px;text-align:center;cursor:pointer;transition:transform .1s}
-.node:active{transform:scale(.94)}
+.node{width:100%;background:rgba(16,24,46,.94);border:1.5px solid #40c4ff;border-radius:11px;padding:7px 4px;text-align:center;cursor:pointer}
 .node.lk{border-color:rgba(255,255,255,.15);background:rgba(10,14,26,.78);opacity:.65;cursor:not-allowed}
 .node.mx{border-color:#00e676;background:rgba(0,230,118,.14)}
 .n-ic{font-size:21px;line-height:1.1}
@@ -73,8 +72,8 @@ body.winter .glow{background:radial-gradient(circle,rgba(38,198,218,.35),rgba(17
 .r-in input{flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff;font-size:13px;outline:none}
 .r-in button{padding:8px 12px;border:none;border-radius:8px;background:#00e676;color:#042014;font-weight:800;cursor:pointer}
 .rl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:8px 0}
-.rl-item{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);border-radius:9px;padding:6px 3px;text-align:center;font-size:11px;font-weight:800;transition:all .12s}
-.rl-item.act{border-color:#ffab00;background:rgba(255,171,0,.28);transform:scale(1.04)}
+.rl-item{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);border-radius:9px;padding:6px 3px;text-align:center;font-size:11px;font-weight:800}
+.rl-item.act{border-color:#ffab00;background:rgba(255,171,0,.28)}
 .rl-item.win{border-color:#00e676;background:rgba(0,230,118,.3)}
 .nav{display:flex;gap:6px;background:rgba(15,22,42,.95);padding:6px;border-radius:14px;margin-top:6px;border:1px solid rgba(255,255,255,.08);z-index:2}
 .nb{flex:1;padding:9px 2px;border:none;border-radius:10px;background:transparent;color:#90a4ae;font-weight:700;font-size:11px;cursor:pointer}
@@ -174,9 +173,7 @@ body.winter .glow{background:radial-gradient(circle,rgba(38,198,218,.35),rgba(17
   </div>
 </div>
 
-<div class="tab" id="t-qst">
-  <div class="list" id="l-qst"></div>
-</div>
+<div class="tab" id="t-qst"><div class="list" id="l-qst"></div></div>
 
 <div class="nav">
   <button class="nb act" data-t="t-lab">🔬 Объект</button>
@@ -307,20 +304,12 @@ function rk(){for(let i=RANKS.length-1;i>=0;i--)if(st.xp>=RANKS.at(i).x)return R
   return col;
 }
 
-function getSpinCost(){
-  if(st.spinDay!==todayStr()){st.spinDay=todayStr();st.paidSpins=0;}
-  return 5+(st.paidSpins||0)*5;
-}
-
+function getSpinCost(){if(st.spinDay!==todayStr()){st.spinDay=todayStr();st.paidSpins=0;}return 5+(st.paidSpins||0)*5;}
 function getPrestigeReq(){return 2.5e7*Math.pow(4,st.prs||0);}
-function getPendingCr(){
-  const req=getPrestigeReq();
-  if(st.tot<req)return 0;
-  return Math.max(1,Math.floor(Math.cbrt(st.tot/req)));
-}
+function getPendingCr(){const req=getPrestigeReq();return st.tot<req?0:Math.max(1,Math.floor(Math.cbrt(st.tot/req)));}
 
-function ui(){
-  checkTimers();const r=rk(),me=men();
+function updateTop(){
+  const r=rk(),me=men();
   document.getElementById('rk').innerText=`${r.s} Ур. ${r.l}/${RANKS.length}: ${r.n}`;
   document.getElementById('desc').innerText=r.d;document.getElementById('skin').innerText=r.s;document.getElementById('cr').innerText=fmt(st.cr);
   const nx=RANKS.at(r.l)?RANKS.at(r.l).x:r.x,pct=r.l>=RANKS.length?100:Math.min(100,((st.xp-r.x)/(nx-r.x))*100);
@@ -328,12 +317,13 @@ function ui(){
   document.getElementById('cps').innerText=fmt(cps());document.getElementById('ckv').innerText=fmt(ckp());
   document.getElementById('en').innerText=Math.floor(st.en);document.getElementById('men').innerText=me;
   document.getElementById('enf').style.width=Math.min(100,(st.en/me)*100)+"%";
+}
 
+function ui(){
+  checkTimers();updateTop();
   const pend=getPendingCr(),reqPr=getPrestigeReq();
   document.getElementById('b-pr').innerText=pend>0?`Коллапс (${st.prs+1}): +${fmt(pend)} 💎`:`Нужно ${fmt(reqPr)} массы для коллапса`;
-
-  const spinCost=getSpinCost(),isFree=st.fspin!==todayStr();
-  document.getElementById('b-spin').innerText=isFree?'Крутить рулетку (Бесплатно 1/1)':`Крутить рулетку (${spinCost} 💎)`;
+  document.getElementById('b-spin').innerText=st.fspin!==todayStr()?'Крутить рулетку (Бесплатно 1/1)':`Крутить рулетку (${getSpinCost()} 💎)`;
   document.getElementById('rq').innerText=st.ri<RID.length?RID.at(st.ri).q:"Все тайны Вселенной разгаданы!";
 
   const tc=document.getElementById('tree-cols');tc.innerHTML='';
@@ -370,22 +360,18 @@ function ui(){
     d.querySelector('button').onclick=()=>{if(rd){st.cq.push(q.id);st.b+=q.r;st.tot+=q.r;save();ui();}};
     ql.appendChild(d);
   });
-             document.getElementById('b-wd').onclick=()=>{
-  const u=document.getElementById('st-user').value.trim();
-  const out=document.getElementById('wd-st');
+  }
+  document.getElementById('b-wd').onclick=()=>{
+  const u=document.getElementById('st-user').value.trim(),out=document.getElementById('wd-st');
   if(!u){out.style.color='#ff5252';out.innerText='Введите ваш @username в Telegram!';return;}
   if(st.cr<100){out.style.color='#ff5252';out.innerText=`Недостаточно алмазов! У вас ${st.cr} 💎 из 100 💎.`;return;}
-  if(confirm(`Обменять 100 💎 на 10 ⭐ для аккаунта ${u}?`)){
-    st.cr-=100;st.wds.push({u:u,stars:10,dt:new Date().toLocaleString()});
-    out.style.color='#69f0ae';out.innerText=`Заявка на 10 ⭐ для ${u} создана! Списано 100 💎.`;
-    save();ui();
-  }
+  if(confirm(`Обменять 100 💎 на 10 ⭐ для аккаунта ${u}?`)){st.cr-=100;st.wds.push({u:u,stars:10,dt:new Date().toLocaleString()});out.style.color='#69f0ae';out.innerText=`Заявка на 10 ⭐ для ${u} создана!`;save();ui();}
 };
 
 document.getElementById('b-spin').onclick=()=>{
   if(spinning)return;
   const free=st.fspin!==todayStr(),cost=getSpinCost();
-  if(!free&&st.cr<cost){document.getElementById('rl-res').innerText=`Недостаточно алмазов (нужно ${cost} 💎)!`;return;}
+  if(!free&&st.cr<cost){document.getElementById('rl-res').innerText=`Нужно ${cost} 💎!`;return;}
   if(free)st.fspin=todayStr();else{st.cr-=cost;st.paidSpins=(st.paidSpins||0)+1;}
   spinning=true;document.getElementById('rl-res').innerText='Крутим...';
   for(let i=0;i<6;i++)document.getElementById('rl-'+i).classList.remove('win','act');
@@ -395,8 +381,7 @@ document.getElementById('b-spin').onclick=()=>{
     for(let i=0;i<6;i++)document.getElementById('rl-'+i).classList.remove('act');
     document.getElementById('rl-'+(step%6)).classList.add('act');
     if(++step>tot){
-      clearInterval(t);document.getElementById('rl-'+win).classList.remove('act');
-      document.getElementById('rl-'+win).classList.add('win');spinning=false;
+      clearInterval(t);document.getElementById('rl-'+win).classList.remove('act');document.getElementById('rl-'+win).classList.add('win');spinning=false;
       const base=Math.max(400,cps()*12,ckp()*15);let msg='';
       if(win===0){const rw=base*12;st.b+=rw;st.tot+=rw;msg=`Выигрыш: +${fmt(rw)} массы!`;}
       if(win===1){st.en=men();msg='Энергия 100% восстановлена!';}
@@ -414,7 +399,7 @@ document.getElementById('tap').addEventListener('pointerdown',e=>{
   st.b+=v;st.tot+=v;st.xp+=v;st.clk++;st.dp.d_clk++;st.dp.d_mas+=v;st.mp.m_clk++;st.mp.m_mas+=v;
   if(++tapCount%4===0){const f=document.createElement('div');f.className='flt';f.innerText=(et>0?'❄️+':'+')+fmt(v);f.style.left=(e.clientX-10)+'px';f.style.top=(e.clientY-14)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),380);}
   if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light');
-  save();ui();
+  updateTop();
 });
 
 document.querySelectorAll('.nb').forEach(b=>{b.onclick=()=>{document.querySelectorAll('.tab,.nb').forEach(x=>x.classList.remove('act'));document.getElementById(b.dataset.t).classList.add('act');b.classList.add('act');ui();};});
@@ -430,7 +415,7 @@ document.getElementById('rs').onclick=()=>{
 
 document.getElementById('b-pr').onclick=()=>{
   const p=getPendingCr();
-  if(p>0&&confirm(`Коллапс #${(st.prs||0)+1} за +${fmt(p)} 💎? Следующий коллапс потребует в 4 раза больше массы.`)){st.cr+=p;st.prs=(st.prs||0)+1;st.mp.m_prs++;st.b=0;st.tot=0;st.xp=0;st.en=200;for(let k in st.lv)st.lv[k]=0;save();ui();}
+  if(p>0&&confirm(`Коллапс #${(st.prs||0)+1} за +${fmt(p)} 💎?`)){st.cr+=p;st.prs=(st.prs||0)+1;st.mp.m_prs++;st.b=0;st.tot=0;st.xp=0;st.en=200;for(let k in st.lv)st.lv[k]=0;save();ui();}
 };
 
 document.getElementById('b-ev').onclick=()=>{if(et>0||ecd>0)return;em=2.5;et=35;ecd=120;document.body.classList.add('winter');document.getElementById('snow-box').classList.remove('hide');document.getElementById('evb').classList.remove('hide');ui();};
@@ -449,12 +434,10 @@ setInterval(()=>{
   if(et>0){document.getElementById('evt').innerText=--et;if(et===0){em=1;document.body.classList.remove('winter');document.getElementById('snow-box').classList.add('hide');document.getElementById('evb').classList.add('hide');}}
   if(ecd>0){ecd--;document.getElementById('b-ev').innerText=ecd>0?`❄️ ${ecd}с`:'❄️ Зима';}
   if(cm.classList.contains('hide')&&Math.random()<.03){cm.classList.remove('hide');setTimeout(()=>cm.classList.add('hide'),7000);}
-  save();ui();
+  save();updateTop();
 },1000);
 
 ui();
 </script>
 </body>
 </html>
-}
-  
