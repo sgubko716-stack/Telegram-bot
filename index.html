@@ -7,53 +7,74 @@
 <script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
-body{margin:0;padding:10px;font-family:system-ui,-apple-system,sans-serif;background:radial-gradient(circle at top,#1a264f,#080c1a);color:#fff;height:100vh;display:flex;flex-direction:column;overflow:hidden}
-.top{background:rgba(25,35,60,.8);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px;margin-bottom:8px}
+body{margin:0;padding:10px;font-family:system-ui,-apple-system,sans-serif;background:radial-gradient(ellipse at top,#1b2749,#060913 70%);color:#fff;height:100vh;display:flex;flex-direction:column;overflow:hidden;position:relative}
+body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 80px 120px,#80cbc4,transparent),radial-gradient(2px 2px at 170px 60px,#ea80fc,transparent),radial-gradient(1.5px 1.5px at 250px 180px,#40c4ff,transparent),radial-gradient(1px 1px at 310px 40px,#fff,transparent);background-size:340px 240px;opacity:.45;pointer-events:none;z-index:0}
+.top{background:rgba(18,26,48,.88);border:1px solid rgba(124,77,255,.25);border-radius:14px;padding:10px;margin-bottom:8px;z-index:2;backdrop-filter:blur(4px)}
 .r-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;margin-bottom:6px}
 .badge{background:rgba(0,176,255,.25);color:#40c4ff;padding:2px 8px;border-radius:8px;font-size:11px}
 .h-btn{background:rgba(255,255,255,.15);border:none;color:#fff;width:22px;height:22px;border-radius:50%;font-weight:700;cursor:pointer}
 .bar{width:100%;height:6px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}
 .fill{height:100%;width:0%;background:linear-gradient(90deg,#00b0ff,#00e676);transition:width .2s}
-.bal{text-align:center;font-size:32px;font-weight:900;margin-top:6px;text-shadow:0 0 15px rgba(0,230,118,.4)}
+.bal{text-align:center;font-size:30px;font-weight:900;margin-top:5px;text-shadow:0 0 15px rgba(0,230,118,.35)}
 .sub{text-align:center;font-size:11px;color:#80cbc4;margin-top:2px}
-.ev{background:linear-gradient(90deg,#ff6d00,#ffab00);color:#000;text-align:center;font-size:12px;font-weight:800;padding:5px;border-radius:8px;margin-bottom:8px;animation:pulse 1s infinite}
+.ev{background:linear-gradient(90deg,#ff6d00,#ffab00);color:#000;text-align:center;font-size:12px;font-weight:800;padding:5px;border-radius:8px;margin-bottom:8px;animation:pulse 1s infinite;z-index:2}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.75}}
 .hide{display:none!important}
-.tab{flex:1;display:none;flex-direction:column;overflow:hidden}
+.tab{flex:1;display:none;flex-direction:column;overflow:hidden;position:relative;z-index:2}
 .tab.act{display:flex}
 .cap{text-align:center;font-size:11px;color:#b0bec5;margin-bottom:4px}
 .stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative}
-.glow{width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(0,230,118,.25),transparent 70%);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .08s}
+.glow{width:185px;height:185px;border-radius:50%;background:radial-gradient(circle,rgba(124,77,255,.28),rgba(0,230,118,.12) 50%,transparent 72%);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .08s}
 .glow:active{transform:scale(.88)}
-.obj{font-size:125px;line-height:1;filter:drop-shadow(0 0 20px rgba(0,176,255,.5));animation:flt 3s ease-in-out infinite}
+.obj{font-size:120px;line-height:1;filter:drop-shadow(0 0 22px rgba(0,176,255,.55));animation:flt 3s ease-in-out infinite}
 @keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.ebox{background:rgba(255,255,255,.07);padding:10px;border-radius:12px;margin-bottom:8px}
+.ebox{background:rgba(18,26,48,.85);border:1px solid rgba(255,255,255,.08);padding:10px;border-radius:12px;margin-bottom:6px}
 .ehd{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:5px}
 .efill{height:100%;background:linear-gradient(90deg,#ffab00,#00e676);transition:width .2s}
 .brow{display:flex;gap:8px;margin-top:8px}
-.b-ad{flex:2;padding:11px;border:none;border-radius:10px;background:linear-gradient(90deg,#7c4dff,#00b0ff);color:#fff;font-weight:800;font-size:12px;cursor:pointer}
-.b-ev{flex:1;padding:11px;border:none;border-radius:10px;background:rgba(255,171,0,.2);border:1px solid #ffab00;color:#ffd740;font-weight:800;font-size:12px;cursor:pointer}
+.b-ad{flex:2;padding:10px;border:none;border-radius:10px;background:linear-gradient(90deg,#7c4dff,#00b0ff);color:#fff;font-weight:800;font-size:12px;cursor:pointer}
+.b-ev{flex:1;padding:10px;border:none;border-radius:10px;background:rgba(255,171,0,.2);border:1px solid #ffab00;color:#ffd740;font-weight:800;font-size:12px;cursor:pointer}
+.space-bg{flex:1;overflow-y:auto;border-radius:14px;padding:12px 6px;background:radial-gradient(circle at center,#182246 0%,#050711 100%);position:relative;border:1px solid rgba(124,77,255,.3)}
+.tree-wrap{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
+.core-node{background:radial-gradient(circle,#7c4dff,#311b92);border:2px solid #b388ff;border-radius:50%;width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 0 22px rgba(124,77,255,.8)}
+.branch-svg{width:100%;height:30px;display:block}
+.branches{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
+.b-col{display:flex;flex-direction:column;align-items:center}
+.b-title{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;padding:4px 5px;border-radius:6px;margin-bottom:6px;text-align:center;width:100%}
+.t-en{background:rgba(255,171,0,.2);color:#ffd740;border:1px solid rgba(255,171,0,.4)}
+.t-cl{background:rgba(0,230,118,.2);color:#69f0ae;border:1px solid rgba(0,230,118,.4)}
+.t-ps{background:rgba(0,176,255,.2);color:#40c4ff;border:1px solid rgba(0,176,255,.4)}
+.stem{width:3px;height:14px;background:linear-gradient(180deg,#7c4dff,#40c4ff)}
+.stem.lk{background:rgba(255,255,255,.15)}
+.node{width:100%;background:rgba(16,24,46,.94);border:1.5px solid #40c4ff;border-radius:11px;padding:7px 4px;text-align:center;cursor:pointer;transition:transform .1s;box-shadow:0 4px 10px rgba(0,0,0,.45)}
+.node:active{transform:scale(.94)}
+.node.lk{border-color:rgba(255,255,255,.15);background:rgba(10,14,26,.78);opacity:.65;cursor:not-allowed}
+.node.mx{border-color:#00e676;background:rgba(0,230,118,.14)}
+.n-ic{font-size:21px;line-height:1.1}
+.n-nm{font-size:10px;font-weight:800;margin-top:2px;line-height:1.15;height:23px;display:flex;align-items:center;justify-content:center}
+.n-lv{font-size:10px;color:#80cbc4;font-weight:700;margin:2px 0}
+.n-pr{font-size:10px;font-weight:800;padding:3px 4px;border-radius:6px;background:#00e676;color:#042014;margin-top:3px}
+.n-pr.no{background:rgba(255,255,255,.12);color:#90a4ae}
+.n-pr.mx{background:#00b0ff;color:#041824}
 .list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:2px}
-.card{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);padding:10px;border-radius:12px}
-.il{display:flex;align-items:center;gap:10px}
-.em{font-size:26px}
+.card{display:flex;justify-content:space-between;align-items:center;background:rgba(20,28,52,.85);border:1px solid rgba(255,255,255,.09);padding:10px;border-radius:12px}
 .nm{font-weight:800;font-size:13px}
 .ds{font-size:11px;color:#80cbc4;margin-top:2px}
 .buy{background:#00e676;color:#042014;border:none;padding:8px 12px;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer;min-width:78px;text-align:center}
 .buy.lk{background:rgba(255,255,255,.12);color:#78909c}
 .buy.dn{background:#00b0ff;color:#041824}
-.box{background:rgba(30,40,70,.85);border:1px solid rgba(255,255,255,.1);padding:12px;border-radius:12px;margin-bottom:8px}
+.box{background:rgba(22,30,56,.88);border:1px solid rgba(255,255,255,.1);padding:12px;border-radius:12px;margin-bottom:8px}
 .r-in{display:flex;gap:6px;margin-top:8px}
 .r-in input{flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff;font-size:13px;outline:none}
 .r-in button{padding:8px 12px;border:none;border-radius:8px;background:#00e676;color:#042014;font-weight:800;cursor:pointer}
-.nav{display:flex;gap:6px;background:rgba(15,22,42,.95);padding:6px;border-radius:14px;margin-top:6px;border:1px solid rgba(255,255,255,.08)}
+.nav{display:flex;gap:6px;background:rgba(15,22,42,.95);padding:6px;border-radius:14px;margin-top:6px;border:1px solid rgba(255,255,255,.08);z-index:2}
 .nb{flex:1;padding:9px 2px;border:none;border-radius:10px;background:transparent;color:#90a4ae;font-weight:700;font-size:11px;cursor:pointer}
 .nb.act{background:rgba(124,77,255,.35);color:#fff}
-.flt{position:absolute;font-weight:900;color:#00e676;pointer-events:none;font-size:18px;animation:up .8s ease-out forwards}
-@keyframes up{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-55px)}}
-.mod{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px}
+.flt{position:absolute;font-weight:800;color:#69f0ae;pointer-events:none;font-size:11px;animation:up .38s ease-out forwards;z-index:10}
+@keyframes up{0%{opacity:.85;transform:translateY(0)}100%{opacity:0;transform:translateY(-18px)}}
+.mod{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px}
 .mbox{background:#162038;border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:16px;max-width:340px;width:100%;font-size:13px;line-height:1.45}
-.comet{position:fixed;font-size:38px;z-index:50;cursor:pointer;animation:cfly 7s linear forwards}
+.comet{position:fixed;font-size:32px;z-index:50;cursor:pointer;animation:cfly 7s linear forwards}
 @keyframes cfly{0%{top:15%;left:-45px;transform:rotate(0deg)}100%{top:65%;left:110%;transform:rotate(45deg)}}
 .sec-t{font-size:11px;font-weight:800;color:#ffab00;text-transform:uppercase;letter-spacing:.5px;margin:4px 0 6px}
 </style>
@@ -63,7 +84,7 @@ body{margin:0;padding:10px;font-family:system-ui,-apple-system,sans-serif;backgr
 
 <div class="top">
   <div class="r-row">
-    <span id="rk">🧪 Ур. 1: Пробирка</span>
+    <span id="rk">🧪 Ур. 1/30: Пробирка</span>
     <div>
       <span class="badge">💎 <span id="cr">0</span></span>
       <button class="h-btn" id="open-h">?</button>
@@ -89,7 +110,19 @@ body{margin:0;padding:10px;font-family:system-ui,-apple-system,sans-serif;backgr
   </div>
 </div>
 
-<div class="tab" id="t-shop"><div class="list" id="l-shop"></div></div>
+<div class="tab" id="t-shop">
+  <div class="space-bg">
+    <div class="tree-wrap">
+      <div class="core-node">🌌</div>
+      <svg class="branch-svg" viewBox="0 0 300 30" preserveAspectRatio="none">
+        <path d="M150,0 C150,15 50,15 50,30" stroke="#ffab00" stroke-width="2.5" fill="none"/>
+        <path d="M150,0 L150,30" stroke="#00e676" stroke-width="2.5" fill="none"/>
+        <path d="M150,0 C150,15 250,15 250,30" stroke="#00b0ff" stroke-width="2.5" fill="none"/>
+      </svg>
+      <div class="branches" id="tree-cols"></div>
+    </div>
+  </div>
+</div>
 
 <div class="tab" id="t-sec">
   <div class="box">
@@ -111,7 +144,7 @@ body{margin:0;padding:10px;font-family:system-ui,-apple-system,sans-serif;backgr
 
 <div class="nav">
   <button class="nb act" data-t="t-lab">🔬 Объект</button>
-  <button class="nb" data-t="t-shop">🚀 Развитие</button>
+  <button class="nb" data-t="t-shop">🌳 Ветви</button>
   <button class="nb" data-t="t-sec">🧩 Тайны</button>
   <button class="nb" data-t="t-qst">🏆 Задания</button>
 </div>
@@ -119,10 +152,10 @@ body{margin:0;padding:10px;font-family:system-ui,-apple-system,sans-serif;backgr
 <div id="hmod" class="mod hide">
   <div class="mbox">
     <h3 style="color:#00e676;margin-top:0">Как играть в TapLab</h3>
-    <p>1. Нажимайте на объект (можно несколькими пальцами), чтобы синтезировать массу.</p>
-    <p>2. Покупайте улучшения во вкладке «Развитие» для автодохода.</p>
-    <p>3. Ловите пролетающие кометы ☄️ и выполняйте ежедневные и месячные задания.</p>
-    <p>4. Пройдите 15 стадий эволюции от Пробирки до чёрной дыры TON 618!</p>
+    <p>1. Тапайте по объекту, чтобы накапливать массу и открывать 30 стадий эволюции.</p>
+    <p>2. Во вкладке «Ветви» качайте 3 направления: Энергию, Клик и Пассивный доход (макс. 20 ур. на узел).</p>
+    <p>3. Следующий узел ветки откроется, когда предыдущий прокачан минимум до 5-го уровня.</p>
+    <p>4. Выполняйте ежедневные и месячные задания для бонусов!</p>
     <button id="close-h" style="width:100%;padding:10px;border:none;border-radius:10px;background:#00e676;color:#042014;font-weight:800;cursor:pointer">Понятно!</button>
   </div>
 </div>
@@ -132,44 +165,72 @@ if(tg && tg.expand) tg.expand();
 
 const RANKS=[
   {l:1,n:"Пробирка",s:"🧪",x:0,d:"Зарождение материи"},
-  {l:2,n:"Перегонный куб",s:"⚗️",x:500,d:"Алхимический синтез"},
-  {l:3,n:"Спираль ДНК",s:"🧬",x:2500,d:"Формирование молекул"},
-  {l:4,n:"Атомное ядро",s:"⚛️",x:12000,d:"Контроль распада"},
-  {l:5,n:"Плазма",s:"🔥",x:60000,d:"Энергия звёздного ветра"},
-  {l:6,n:"Астероид",s:"🪨",x:250000,d:"Выход в открытый космос"},
-  {l:7,n:"Планета Земля",s:"🌍",x:1e6,d:"Масса обитаемого мира"},
-  {l:8,n:"Газовый гигант",s:"🪐",x:5e6,d:"Гравитация Юпитера"},
-  {l:9,n:"Жёлтый карлик",s:"☀️",x:2.5e7,d:"Термоядерная реакция"},
-  {l:10,n:"Сверхгигант",s:"🌟",x:1.5e8,d:"Свет миллионов солнц"},
-  {l:11,n:"Сверхновая",s:"💥",x:1e9,d:"Космический взрыв"},
-  {l:12,n:"Нейтронная звезда",s:"💫",x:8e9,d:"Сверхплотное ядро"},
-  {l:13,n:"Галактика",s:"🌌",x:6e10,d:"Миллиарды звёзд"},
-  {l:14,n:"Квазар",s:"🌀",x:5e11,d:"Самый яркий маяк Вселенной"},
-  {l:15,n:"TON 618",s:"⚫",x:5e12,d:"Чёрная дыра (66 млрд солнц)"}
+  {l:2,n:"Капля реагента",s:"💧",x:350,d:"Первые химические связи"},
+  {l:3,n:"Перегонный куб",s:"⚗️",x:1200,d:"Алхимический синтез"},
+  {l:4,n:"Кристалл",s:"💎",x:4000,d:"Упорядоченная решётка"},
+  {l:5,n:"Спираль ДНК",s:"🧬",x:12000,d:"Формирование молекул"},
+  {l:6,n:"Атомное ядро",s:"⚛️",x:35000,d:"Контроль распада"},
+  {l:7,n:"Плазма",s:"🔥",x:100000,d:"Ионизированный газ"},
+  {l:8,n:"Космическая пыль",s:"✨",x:280000,d:"Облако протопланеты"},
+  {l:9,n:"Метеорит",s:"☄️",x:750000,d:"Странник пустоты"},
+  {l:10,n:"Астероид",s:"🪨",x:2e6,d:"Пояс каменистых тел"},
+  {l:11,n:"Карликовая планета",s:"🌑",x:5.5e6,d:"Гравитация Плутона"},
+  {l:12,n:"Луна",s:"🌕",x:1.5e7,d:"Спутник земного типа"},
+  {l:13,n:"Планета Земля",s:"🌍",x:4e7,d:"Масса обитаемого мира"},
+  {l:14,n:"Ледяной гигант",s:"🔵",x:1.1e8,d:"Недра Нептуна"},
+  {l:15,n:"Газовый гигант",s:"🪐",x:3e8,d:"Гравитация Юпитера"},
+  {l:16,n:"Коричневый карлик",s:"🟤",x:8.5e8,d:"Субзвёздный объект"},
+  {l:17,n:"Красный карлик",s:"🔴",x:2.4e9,d:"Долгоживущая звезда"},
+  {l:18,n:"Жёлтый карлик",s:"☀️",x:7e9,d:"Термоядерная реакция"},
+  {l:19,n:"Голубой гигант",s:"💠",x:2e10,d:"Ярчайшее светило"},
+  {l:20,n:"Красный сверхгигант",s:"🌟",x:6e10,d:"Свет миллионов солнц"},
+  {l:21,n:"Сверхновая",s:"💥",x:1.8e11,d:"Космический взрыв"},
+  {l:22,n:"Туманность",s:"🌫️",x:5.5e11,d:"Колыбель новых звёзд"},
+  {l:23,n:"Белый карлик",s:"⚪",x:1.7e12,d:"Вырожденное ядро"},
+  {l:24,n:"Пульсар",s:"📡",x:5.5e12,d:"Вращающийся маяк"},
+  {l:25,n:"Нейтронная звезда",s:"💫",x:1.8e13,d:"Сверхплотная материя"},
+  {l:26,n:"Магнетар",s:"🧲",x:6e13,d:"Экстремальное магнитное поле"},
+  {l:27,n:"Звёздное скопление",s:"✨",x:2e14,d:"Сотни тысяч светил"},
+  {l:28,n:"Галактика",s:"🌌",x:7e14,d:"Миллиарды звёзд"},
+  {l:29,n:"Квазар",s:"🌀",x:2.5e15,d:"Активное ядро галактики"},
+  {l:30,n:"TON 618",s:"⚫",x:1e16,d:"Чёрная дыра (66 млрд солнц)"}
 ];
 
-const UPG=[
-  {id:"p1",n:"Точная пипетка",i:"💧",t:"c",c:15,v:1},
-  {id:"p2",n:"Бак энергии",i:"🔋",t:"e",c:40,v:60},
-  {id:"p3",n:"Горелка",i:"🔥",t:"a",c:60,v:2},
-  {id:"p4",n:"Центрифуга",i:"🌀",t:"a",c:250,v:8},
-  {id:"p5",n:"Реактор",i:"☢️",t:"a",c:1100,v:32},
-  {id:"p6",n:"Грави-луч",i:"⚡",t:"c",c:2500,v:15},
-  {id:"p7",n:"Коллайдер",i:"⚛️",t:"a",c:8500,v:180},
-  {id:"p8",n:"Кузница планет",i:"🪐",t:"a",c:45000,v:950},
-  {id:"p9",n:"Сфера Дайсона",i:"☀️",t:"a",c:280000,v:5200},
-  {id:"p10",n:"Ядро Квазара",i:"🌌",t:"a",c:1.8e6,v:32000},
-  {id:"p11",n:"Горизонт TON 618",i:"🕳️",t:"a",c:1.5e7,v:210000}
-];
+const TREE={
+  en:[
+    {id:"e1",n:"Мини-бак",i:"🔋",c:35,v:50,req:null},
+    {id:"e2",n:"Конденсатор",i:"⚡",c:450,v:140,req:"e1"},
+    {id:"e3",n:"Плазма-ячейка",i:"🔥",c:6500,v:380,req:"e2"},
+    {id:"e4",n:"Ядерный блок",i:"☢️",c:95000,v:1000,req:"e3"},
+    {id:"e5",n:"Квантовый сосуд",i:"💠",c:1.5e6,v:2800,req:"e4"}
+  ],
+  cl:[
+    {id:"c1",n:"Точная пипетка",i:"💧",c:25,v:1,req:null},
+    {id:"c2",n:"Лазерный резак",i:"🔦",c:380,v:6,req:"c1"},
+    {id:"c3",n:"Грави-луч",i:"🧲",c:5500,v:35,req:"c2"},
+    {id:"c4",n:"Ионный импульс",i:"⚡",c:85000,v:220,req:"c3"},
+    {id:"c5",n:"Сингуляр-тап",i:"🕳️",c:1.4e6,v:1500,req:"c4"}
+  ],
+  ps:[
+    {id:"p1",n:"Горелка",i:"🕯️",c:50,v:2,req:null},
+    {id:"p2",n:"Центрифуга",i:"🌀",c:600,v:14,req:"p1"},
+    {id:"p3",n:"Реактор",i:"☢️",c:8500,v:95,req:"p2"},
+    {id:"p4",n:"Коллайдер",i:"⚛️",c:130000,v:680,req:"p3"},
+    {id:"p5",n:"Сфера Дайсона",i:"☀️",c:2.2e6,v:5200,req:"p4"}
+  ]
+};
+
+const MAX_LV = 20;
+const REQ_LV = 5;
 
 const QST=[
   {id:"q1",n:"Первая капля",d:"Накопить 500 массы",t:"tot",g:500,r:250},
   {id:"q2",n:"Юный физик",d:"Сделать 100 тапов",t:"clk",g:100,r:600},
   {id:"q3",n:"Автоматизация",d:"Достичь 50/с автодохода",t:"cps",g:50,r:2500},
   {id:"q4",n:"Охотник за кометами",d:"Поймать 3 кометы",t:"cmt",g:3,r:8000},
-  {id:"q5",n:"Масса Земли",d:"Накопить 1M массы",t:"tot",g:1e6,r:150000},
-  {id:"q6",n:"Сердце Галактики",d:"Накопить 60B массы",t:"tot",g:6e10,r:5e9},
-  {id:"q7",n:"Масса TON 618",d:"Накопить 5T массы",t:"tot",g:5e12,r:5e11}
+  {id:"q5",n:"Масса Земли",d:"Накопить 40M массы",t:"tot",g:4e7,r:2e6},
+  {id:"q6",n:"Сердце Галактики",d:"Накопить 700T массы",t:"tot",g:7e14,r:3e13},
+  {id:"q7",n:"Масса TON 618",d:"Накопить 10Q массы",t:"tot",g:1e16,r:5e14}
 ];
 
 const DAILY_POOL=[
@@ -202,7 +263,7 @@ const monthStr = () => new Date().toISOString().slice(0,7);
 
 let def = {
   b:0,tot:0,clk:0,cmt:0,prs:0,cr:0,xp:0,en:200,ri:0,
-  lv:{p1:0,p2:0,p3:0,p4:0,p5:0,p6:0,p7:0,p8:0,p9:0,p10:0,p11:0},
+  lv:{e1:0,e2:0,e3:0,e4:0,e5:0,c1:0,c2:0,c3:0,c4:0,c5:0,p1:0,p2:0,p3:0,p4:0,p5:0},
   cq:[],
   dd:"",dq:[],dp:{d_clk:0,d_upg:0,d_cmt:0,d_ad:0,d_mas:0},dc:[],
   mm:"",mq:[],mp:{m_clk:0,m_upg:0,m_cmt:0,m_prs:0,m_mas:0},mc:[]
@@ -214,6 +275,11 @@ function mergeState(parsed){
   if(!parsed || typeof parsed !== 'object') return;
   st = Object.assign({}, def, st, parsed);
   st.lv = Object.assign({}, def.lv, st.lv, parsed.lv || {});
+  if(parsed.lv){
+    if(parsed.lv.p1 && !st.lv.c1) st.lv.c1 = Math.min(MAX_LV, parsed.lv.p1);
+    if(parsed.lv.p2 && !st.lv.e1) st.lv.e1 = Math.min(MAX_LV, parsed.lv.p2);
+    if(parsed.lv.p3 && !st.lv.p1) st.lv.p1 = Math.min(MAX_LV, parsed.lv.p3);
+  }
   st.dp = Object.assign({}, def.dp, st.dp, parsed.dp || {});
   st.mp = Object.assign({}, def.mp, st.mp, parsed.mp || {});
   if(!Array.isArray(st.cq)) st.cq = [];
@@ -224,8 +290,7 @@ function mergeState(parsed){
 }
 
 function loadAllLocal(){
-  let best = {};
-  let maxScore = -1;
+  let best = {}, maxScore = -1;
   for(let i=0;i<localStorage.length;i++){
     const k = localStorage.key(i);
     try{
@@ -233,10 +298,7 @@ function loadAllLocal(){
       if(obj && typeof obj === 'object' && ('tot' in obj || 'b' in obj || 'lv' in obj)){
         const score = (obj.tot || 0) + (obj.cr || 0)*100000 + (obj.clk || 0);
         if(k !== 'taplab_save' && k !== 'taplab_v2') legacyKey = k;
-        if(score >= maxScore){
-          maxScore = score;
-          best = obj;
-        }
+        if(score >= maxScore){ maxScore = score; best = obj; }
       }
     }catch(e){}
   }
@@ -264,32 +326,37 @@ function save(){
 function checkTimers(){
   const td = todayStr();
   if(st.dd !== td){
-    st.dd = td;
-    st.dp = {d_clk:0,d_upg:0,d_cmt:0,d_ad:0,d_mas:0};
-    st.dc = [];
+    st.dd = td; st.dp = {d_clk:0,d_upg:0,d_cmt:0,d_ad:0,d_mas:0}; st.dc = [];
     st.dq = [...DAILY_POOL].sort(()=>Math.random()-0.5).slice(0,3).map(x=>x.id);
   }
   const tm = monthStr();
   if(st.mm !== tm){
-    st.mm = tm;
-    st.mp = {m_clk:0,m_upg:0,m_cmt:0,m_prs:0,m_mas:0};
-    st.mc = [];
+    st.mm = tm; st.mp = {m_clk:0,m_upg:0,m_cmt:0,m_prs:0,m_mas:0}; st.mc = [];
     st.mq = [...MONTHLY_POOL].sort(()=>Math.random()-0.5).slice(0,3).map(x=>x.id);
   }
 }
 checkTimers();
 
-let bm=1,bt=0,em=1,et=0;
+let bm=1,bt=0,em=1,et=0,tapCount=0;
 function pb(){return 1+(st.cr*0.25);}
-function men(){return 200+(st.lv.p2*60);}
-function ckp(){return Math.floor((2+st.lv.p1+(st.lv.p6*15))*pb()*bm*em);}
+function men(){
+  let s=200;
+  TREE.en.forEach(u=>{ s += (st.lv[u.id]||0)*u.v; });
+  return s;
+}
+function ckp(){
+  let s=2;
+  TREE.cl.forEach(u=>{ s += (st.lv[u.id]||0)*u.v; });
+  return Math.floor(s*pb()*bm*em);
+}
 function cps(){
   let s=0;
-  UPG.forEach(u=>{if(u.t==="a") s+=(st.lv[u.id]||0)*u.v;});
+  TREE.ps.forEach(u=>{ s += (st.lv[u.id]||0)*u.v; });
   return Math.floor(s*pb()*bm*em);
 }
 function fmt(n){
   n=Math.floor(n);
+  if(n>=1e18)return(n/1e18).toFixed(2)+"Qi";
   if(n>=1e15)return(n/1e15).toFixed(2)+"Q";
   if(n>=1e12)return(n/1e12).toFixed(2)+"T";
   if(n>=1e9)return(n/1e9).toFixed(2)+"B";
@@ -299,12 +366,44 @@ function fmt(n){
 }
 function rk(){
   for(let i=RANKS.length-1;i>=0;i--) if(st.xp>=RANKS[i].x) return RANKS[i];
-  return RANKS[0];
+  return RANKS;
 }
-  function ui(){
+  function renderBranch(title,cls,items){
+  const col=document.createElement('div');
+  col.className='b-col';
+  col.innerHTML=`<div class="b-title ${cls}">${title}</div>`;
+  items.forEach((u,idx)=>{
+    const lv=st.lv[u.id]||0;
+    const unlocked = !u.req || (st.lv[u.req]||0) >= REQ_LV;
+    if(idx>0){
+      const stDiv=document.createElement('div');
+      stDiv.className='stem'+(unlocked?'':' lk');
+      col.appendChild(stDiv);
+    }
+    const c=Math.floor(u.c*Math.pow(1.48,lv));
+    const isMax = lv >= MAX_LV;
+    const nd=document.createElement('div');
+    nd.className='node'+(isMax?' mx':(!unlocked?' lk':''));
+    let prTxt = isMax ? 'MAX' : (!unlocked ? `🔒 Ур.${REQ_LV}` : fmt(c));
+    let prCls = isMax ? 'n-pr mx' : ((!unlocked || st.b<c) ? 'n-pr no' : 'n-pr');
+    nd.innerHTML=`<div class="n-ic">${u.i}</div><div class="n-nm">${u.n}</div><div class="n-lv">${lv}/${MAX_LV} ур.</div><div class="${prCls}">${prTxt}</div>`;
+    nd.onclick=()=>{
+      if(!unlocked || isMax) return;
+      if(st.b>=c){
+        st.b-=c; st.lv[u.id]=lv+1;
+        st.dp.d_upg++; st.mp.m_upg++;
+        save(); ui();
+      }
+    };
+    col.appendChild(nd);
+  });
+  return col;
+}
+
+function ui(){
   checkTimers();
   const r=rk(),me=men();
-  document.getElementById('rk').innerText=`${r.s} Ур. ${r.l}: ${r.n}`;
+  document.getElementById('rk').innerText=`${r.s} Ур. ${r.l}/${RANKS.length}: ${r.n}`;
   document.getElementById('desc').innerText=r.d;
   document.getElementById('skin').innerText=r.s;
   document.getElementById('cr').innerText=fmt(st.cr);
@@ -327,20 +426,11 @@ function rk(){
     document.getElementById('rq').innerText="Все тайны Вселенной разгаданы!";
   }
 
-  const sl=document.getElementById('l-shop');
-  sl.innerHTML="";
-  UPG.forEach(u=>{
-    const lv=st.lv[u.id]||0;
-    const c=Math.floor(u.c*Math.pow(1.56,lv));
-    const d=document.createElement('div');
-    d.className="card";
-    const info=u.t==="a"?`+${fmt(u.v)}/с`:(u.t==="c"?`+${fmt(u.v)} тап`:`+${u.v} энерг.`);
-    d.innerHTML=`<div class="il"><div class="em">${u.i}</div><div><div class="nm">${u.n} <span style="color:#40c4ff">Ур.${lv}</span></div><div class="ds">${info}</div></div></div><button class="buy ${st.b<c?'lk':''}">${fmt(c)}</button>`;
-    d.querySelector('button').onclick=()=>{
-      if(st.b>=c){st.b-=c;st.lv[u.id]=lv+1;st.dp.d_upg++;st.mp.m_upg++;save();ui();}
-    };
-    sl.appendChild(d);
-  });
+  const tc=document.getElementById('tree-cols');
+  tc.innerHTML='';
+  tc.appendChild(renderBranch('⚡ Энергия','t-en',TREE.en));
+  tc.appendChild(renderBranch('👆 Клик','t-cl',TREE.cl));
+  tc.appendChild(renderBranch('⚙️ Пассив','t-ps',TREE.ps));
 
   const ql=document.getElementById('l-qst');
   ql.innerHTML=`<div class="sec-t">📅 Ежедневные задания (сброс в 00:00)</div>`;
@@ -409,13 +499,16 @@ document.getElementById('tap').addEventListener('pointerdown',e=>{
   st.b+=v;st.tot+=v;st.xp+=v;st.clk++;
   st.dp.d_clk++;st.dp.d_mas+=v;
   st.mp.m_clk++;st.mp.m_mas+=v;
-  const f=document.createElement('div');
-  f.className='flt';
-  f.innerText='+'+fmt(v);
-  f.style.left=(e.clientX-15)+'px';
-  f.style.top=(e.clientY-20)+'px';
-  document.body.appendChild(f);
-  setTimeout(()=>f.remove(),800);
+  tapCount++;
+  if(tapCount % 4 === 0){
+    const f=document.createElement('div');
+    f.className='flt';
+    f.innerText='+'+fmt(v);
+    f.style.left=(e.clientX-10)+'px';
+    f.style.top=(e.clientY-14)+'px';
+    document.body.appendChild(f);
+    setTimeout(()=>f.remove(),380);
+  }
   if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light');
   save();ui();
 });
