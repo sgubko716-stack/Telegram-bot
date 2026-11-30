@@ -3,54 +3,101 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>TapLab — Химическая Империя</title>
+    <title>TapLab: Космическая Одиссея</title>
     <script src="https://telegram.org"></script>
+    <script src="https://adsgram.ai"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <div class="stars-bg"></div>
+    <div id="comet" class="comet hidden">☄️</div>
 
     <div class="top-card">
         <div class="rank-row">
-            <span id="rank-name">🔬 Уровень 1: Стажёр</span>
-            <span id="xp-text">0 / 100 XP</span>
+            <span id="rank-name">🧪 Ур. 1/15: Пробирка</span>
+            <div class="top-actions">
+                <span id="crystal-badge">💎 0</span>
+                <button class="help-btn" onclick="openModal('help-modal')">❓</button>
+            </div>
         </div>
         <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        <div class="xp-sub" id="xp-text">0 / 250 XP</div>
         <div class="balance-row">
-            <div class="balance"><span id="balance">0</span> 🧪</div>
+            <div class="balance"><span id="balance">0</span> ⚛️</div>
             <div class="stats-sub">Синтез: +<span id="cps">0</span>/сек • Клик: +<span id="click-val">1</span></div>
         </div>
     </div>
 
+    <div id="event-banner" class="event-banner hidden">🌠 Событие: Метеоритный дождь (x3 доход)!</div>
+
     <div class="tab-content active" id="tab-lab">
+        <div class="stage-caption" id="stage-desc">Зарождение материи в пробирке</div>
         <div class="lab-stage">
+            <div class="orbit-ring"></div>
             <div class="flask-glow" id="main-flask">
                 <div class="flask-icon" id="flask-skin">🧪</div>
             </div>
         </div>
         <div class="energy-box">
             <div class="energy-header">
-                <span>⚡ Реактив (Энергия)</span>
-                <span><span id="energy">100</span> / <span id="max-energy">100</span></span>
+                <span>⚡ Космическая энергия</span>
+                <span><span id="energy">200</span> / <span id="max-energy">200</span></span>
             </div>
             <div class="energy-bar"><div class="energy-fill" id="energy-fill"></div></div>
         </div>
-        <button class="boost-btn" id="ad-boost-btn">📺 Реклама: Реакция x2 на 30 сек + 250 🧪</button>
+        <div class="btn-row">
+            <button class="boost-btn" id="ad-boost-btn">📺 Реклама: x2 на 60с</button>
+            <button class="event-btn" id="random-event-btn">🎲 Ивент</button>
+        </div>
     </div>
 
     <div class="tab-content" id="tab-shop">
         <div class="list-container" id="shop-list"></div>
     </div>
 
+    <div class="tab-content" id="tab-riddles">
+        <div class="riddle-card">
+            <div class="riddle-title">🧩 Космический Шифр</div>
+            <div class="riddle-text" id="riddle-question">Загрузка загадки...</div>
+            <div class="riddle-input-row">
+                <input type="text" id="riddle-answer" placeholder="Ваш ответ...">
+                <button id="riddle-submit">Проверить</button>
+            </div>
+            <div class="riddle-hint" id="riddle-status"></div>
+        </div>
+        <div class="prestige-card">
+            <div class="prestige-title">🕳️ Гравитационный Коллапс (Престиж)</div>
+            <div class="prestige-desc">Сбросьте материю и объекты ради кристаллов 💎. Каждый 💎 навсегда даёт +25% к доходу!</div>
+            <button class="prestige-btn" id="prestige-btn">Коллапсировать: +0 💎</button>
+        </div>
+    </div>
+
     <div class="tab-content" id="tab-quests">
+        <div class="daily-strip" id="daily-box"></div>
+        <div class="section-label">🏆 Достижения исследователя</div>
         <div class="list-container" id="quests-list"></div>
     </div>
 
     <div class="nav-bar">
-        <button class="nav-btn active" onclick="switchTab('lab', this)">🧪 Лаборатория</button>
-        <button class="nav-btn" onclick="switchTab('shop', this)">⚙️ Приборы</button>
+        <button class="nav-btn active" onclick="switchTab('lab', this)">🌌 Объект</button>
+        <button class="nav-btn" onclick="switchTab('shop', this)">🚀 Развитие</button>
+        <button class="nav-btn" onclick="switchTab('riddles', this)">🧩 Тайны</button>
         <button class="nav-btn" onclick="switchTab('quests', this)">🏆 Опыты</button>
+    </div>
+
+    <div id="help-modal" class="modal hidden">
+        <div class="modal-box">
+            <h3>📖 Как играть в TapLab</h3>
+            <p>1. <b>Тапайте по объекту</b> (можно сразу несколькими пальцами!), чтобы синтезировать атомы ⚛️.</p>
+            <p>2. <b>Покупайте улучшения</b> во вкладке «Развитие» — они приносят атомы каждую секунду, даже когда игра закрыта.</p>
+            <p>3. <b>Ловите кометы ☄️</b> — они пролетают по экрану и дают огромный мгновенный бонус.</p>
+            <p>4. <b>Решайте загадки</b> во вкладке «Тайны» и совершайте <b>Коллапс</b> для получения кристаллов 💎.</p>
+            <p>5. <b>Главная цель:</b> пройти 15 стадий эволюции от Пробирки 🧪 до чёрной дыры <b>TON 618 🕳️</b>!</p>
+            <button class="close-modal-btn" onclick="closeModal('help-modal')">Понятно, в космос!</button>
+        </div>
     </div>
 
     <script src="script.js"></script>
 </body>
 </html>
+
