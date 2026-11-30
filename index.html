@@ -351,12 +351,86 @@ document.getElementById('b-spin').onclick=()=>{
   spinning=true;document.getElementById('rl-res').innerText='Крутим...';
   for(let i=0;i<6;i++)document.getElementById('rl-'+i).classList.remove('win','act');
   const w=[0,0,0,1,1,1,2,2,3,3,4,5,5,5],win=w[Math.floor(Math.random()*w.length)];
+  function renderBranch(title,cls,items){
+  const col=document.createElement('div');col.className='b-col';
+  col.innerHTML=`<div class="b-title ${cls}">${title}</div>`;
+  items.forEach((u,idx)=>{
+    const lv=st.lv[u.id]||0,un=!u.req||(st.lv[u.req]||0)>=REQ_LV;
+    if(idx>0){const s=document.createElement('div');s.className='stem'+(un?'':' lk');col.appendChild(s);}
+    const c=Math.floor(u.c*Math.pow(1.62,lv)),mx=lv>=MAX_LV,nd=document.createElement('div');
+    nd.className='node'+(mx?' mx':(!un?' lk':''));
+    nd.innerHTML=`<div class="n-ic">${u.i}</div><div class="n-nm">${u.n}</div><div class="n-lv">${lv}/${MAX_LV} ур.</div><div class="${mx?'n-pr mx':((!un||st.b<c)?'n-pr no':'n-pr')}">${mx?'MAX':(!un?`🔒 Ур.${REQ_LV}`:fmt(c))}</div>`;
+    nd.onclick=()=>{if(un&&!mx&&st.b>=c){st.b-=c;st.lv[u.id]=lv+1;st.dp.d_upg++;st.mp.m_upg++;save();ui();}};
+    col.appendChild(nd);
+  });
+  return col;
+}
+
+function ui(){
+  checkTimers();const r=rk(),me=men();
+  document.getElementById('rk').innerText=`${r.s} Ур. ${r.l}/${RANKS.length}: ${r.n}`;
+  document.getElementById('desc').innerText=r.d;document.getElementById('skin').innerText=r.s;document.getElementById('cr').innerText=fmt(st.cr);
+  const nx=RANKS[r.l]?RANKS[r.l].x:r.x,pct=r.l>=RANKS.length?100:Math.min(100,((st.xp-r.x)/(nx-r.x))*100);
+  document.getElementById('xpf').style.width=pct+"%";document.getElementById('bal').innerText=fmt(st.b);
+  document.getElementById('cps').innerText=fmt(cps());document.getElementById('ckv').innerText=fmt(ckp());
+  document.getElementById('en').innerText=Math.floor(st.en);document.getElementById('men').innerText=me;
+  document.getElementById('enf').style.width=Math.min(100,(st.en/me)*100)+"%";
+
+  const pend=st.tot<2.5e6?0:Math.floor(Math.sqrt(st.tot/2.5e6));
+  document.getElementById('b-pr').innerText=`Коллапсировать: +${fmt(pend)} 💎`;
+  document.getElementById('b-spin').innerText=st.fspin!==todayStr()?'Крутить рулетку (Бесплатно 1/1)':'Крутить рулетку (5 💎)';
+  document.getElementById('rq').innerText=st.ri<RID.length?RID[st.ri].q:"Все тайны Вселенной разгаданы!";
+
+  const tc=document.getElementById('tree-cols');tc.innerHTML='';
+  tc.appendChild(renderBranch('⚡ Энергия','t-en',TREE.en));
+  tc.appendChild(renderBranch('👆 Клик','t-cl',TREE.cl));
+  tc.appendChild(renderBranch('⚙️ Пассив','t-ps',TREE.ps));
+
+  const ql=document.getElementById('l-qst');
+  ql.innerHTML=`<div class="sec-t">📅 Ежедневные задания (сброс в 00:00)</div>`;
+  st.dq.forEach(id=>{
+    const q=DAILY_POOL.find(x=>x.id===id);if(!q)return;
+    const cl=st.dc.includes(q.id),cur=Math.min(q.g,st.dp[q.t]||0),rd=cur>=q.g&&!cl,rw=Math.floor(q.r*pb());
+    const d=document.createElement('div');d.className="card";
+    d.innerHTML=`<div><div class="nm">${q.n} (${fmt(cur)}/${fmt(q.g)})</div><div class="ds">${q.d} • +${fmt(rw)}</div></div><button class="buy ${cl?'dn':(rd?'':'lk')}">${cl?'Готово':(rd?'Забрать':'В пути')}</button>`;
+    d.querySelector('button').onclick=()=>{if(rd){st.dc.push(q.id);st.b+=rw;st.tot+=rw;save();ui();}};
+    ql.appendChild(d);
+  });
+
+  ql.insertAdjacentHTML('beforeend',`<div class="sec-t" style="margin-top:10px;color:#ea80fc">🌙 Месячные задания (сброс 1-го числа)</div>`);
+  st.mq.forEach(id=>{
+    const q=MONTHLY_POOL.find(x=>x.id===id);if(!q)return;
+    const cl=st.mc.includes(q.id),cur=Math.min(q.g,st.mp[q.t]||0),rd=cur>=q.g&&!cl;
+    const d=document.createElement('div');d.className="card";
+    d.innerHTML=`<div><div class="nm">${q.n} (${fmt(cur)}/${fmt(q.g)})</div><div class="ds">${q.d} • +${q.r} 💎</div></div><button class="buy ${cl?'dn':(rd?'':'lk')}">${cl?'Готово':(rd?'Забрать':'В пути')}</button>`;
+    d.querySelector('button').onclick=()=>{if(rd){st.mc.push(q.id);st.cr+=q.r;save();ui();}};
+    ql.appendChild(d);
+  });
+
+  ql.insertAdjacentHTML('beforeend',`<div class="sec-t" style="margin-top:10px">🏆 Достижения эволюции</div>`);
+  QST.forEach(q=>{
+    const cl=st.cq.includes(q.id),v=q.t==="tot"?st.tot:(q.t==="clk"?st.clk:(q.t==="cmt"?st.cmt:cps())),rd=v>=q.g&&!cl;
+    const d=document.createElement('div');d.className="card";
+    d.innerHTML=`<div><div class="nm">${q.n}</div><div class="ds">${q.d} • +${fmt(q.r)}</div></div><button class="buy ${cl?'dn':(rd?'':'lk')}">${cl?'Готово':(rd?'Забрать':'В пути')}</button>`;
+    d.querySelector('button').onclick=()=>{if(rd){st.cq.push(q.id);st.b+=q.r;st.tot+=q.r;save();ui();}};
+    ql.appendChild(d);
+  });
+}
+
+document.getElementById('b-spin').onclick=()=>{
+  if(spinning)return;
+  const free=st.fspin!==todayStr();
+  if(!free&&st.cr<5){document.getElementById('rl-res').innerText='Нужно 5 💎!';return;}
+  if(free)st.fspin=todayStr();else st.cr-=5;
+  spinning=true;document.getElementById('rl-res').innerText='Крутим...';
+  for(let i=0;i<6;i++)document.getElementById('rl-'+i).classList.remove('win','act');
+  const w=[0,0,1,1,2,3,4,5,5],win=w[Math.floor(Math.random()*w.length)];
   let step=0,tot=18+win;
   const t=setInterval(()=>{
     for(let i=0;i<6;i++)document.getElementById('rl-'+i).classList.remove('act');
     document.getElementById('rl-'+(step%6)).classList.add('act');
     if(++step>tot){
-      clearInterval(t);document.getElementById('rl-'+(win)).classList.remove('act');
+      clearInterval(t);document.getElementById('rl-'+win).classList.remove('act');
       document.getElementById('rl-'+win).classList.add('win');spinning=false;
       const base=Math.max(500,cps()*15,ckp()*20);let msg='';
       if(win===0){const rw=base*15;st.b+=rw;st.tot+=rw;msg=`Выигрыш: +${fmt(rw)} массы!`;}
