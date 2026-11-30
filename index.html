@@ -7,300 +7,54 @@
 <script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
-body{margin:0;padding:10px;font-family:-apple-system,BlinkMacSystemFont,Roboto,sans-serif;background:radial-gradient(ellipse at bottom,#1b2735 0%,#090a0f 100%);color:#e0f7fa;display:flex;flex-direction:column;justify-content:space-between;height:100vh;overflow:hidden}
-.top{background:rgba(25,35,60,.8);border:1px solid rgba(124,77,255,.4);border-radius:16px;padding:10px 12px}
-.r-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:#b388ff;margin-bottom:5px}
+body{margin:0;padding:10px;font-family:system-ui,-apple-system,sans-serif;background:radial-gradient(circle at top,#1a264f,#080c1a);color:#fff;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.top{background:rgba(25,35,60,.8);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px;margin-bottom:8px}
+.r-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;margin-bottom:6px}
 .badge{background:rgba(0,176,255,.25);color:#40c4ff;padding:2px 8px;border-radius:8px;font-size:11px}
-.h-btn{background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:8px;padding:2px 7px;font-weight:900;margin-left:5px}
+.h-btn{background:rgba(255,255,255,.15);border:none;color:#fff;width:22px;height:22px;border-radius:50%;font-weight:700;cursor:pointer}
 .bar{width:100%;height:6px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}
-.fill{height:100%;width:0%;background:linear-gradient(90deg,#00e676,#00b0ff,#ea80fc);transition:width .3s}
-.bal{text-align:center;font-size:32px;font-weight:900;color:#00e676;text-shadow:0 0 15px rgba(0,230,118,.5);margin-top:4px}
-.sub{text-align:center;font-size:11px;color:#b2dfdb}
-.ev{background:linear-gradient(90deg,#ff6d00,#ffab00);color:#1a0d00;text-align:center;font-size:11px;font-weight:900;padding:5px;border-radius:10px;margin-top:6px}
+.fill{height:100%;width:0%;background:linear-gradient(90deg,#00b0ff,#00e676);transition:width .2s}
+.bal{text-align:center;font-size:32px;font-weight:900;margin-top:6px;text-shadow:0 0 15px rgba(0,230,118,.4)}
+.sub{text-align:center;font-size:11px;color:#80cbc4;margin-top:2px}
+.ev{background:linear-gradient(90deg,#ff6d00,#ffab00);color:#000;text-align:center;font-size:12px;font-weight:800;padding:5px;border-radius:8px;margin-bottom:8px;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.75}}
 .hide{display:none!important}
-.tab{flex:1;display:none;flex-direction:column;overflow-y:auto;margin:8px 0}
+.tab{flex:1;display:none;flex-direction:column;overflow:hidden}
 .tab.act{display:flex}
-.cap{text-align:center;font-size:11px;font-weight:700;color:#80d8ff;text-transform:uppercase}
+.cap{text-align:center;font-size:11px;color:#b0bec5;margin-bottom:4px}
 .stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative}
-.glow{width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(124,77,255,.35) 0%,transparent 70%);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .06s}
+.glow{width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(0,230,118,.25),transparent 70%);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .08s}
 .glow:active{transform:scale(.88)}
-.obj{font-size:130px;line-height:1;filter:drop-shadow(0 0 20px rgba(124,77,255,.7));animation:flt 3s ease-in-out infinite}
+.obj{font-size:125px;line-height:1;filter:drop-shadow(0 0 20px rgba(0,176,255,.5));animation:flt 3s ease-in-out infinite}
 @keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.ebox{background:rgba(255,255,255,.07);padding:8px 12px;border-radius:14px}
-.ehd{display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:4px}
-.efill{height:100%;background:linear-gradient(90deg,#ffea00,#ff9100);width:100%}
+.ebox{background:rgba(255,255,255,.07);padding:10px;border-radius:12px;margin-bottom:8px}
+.ehd{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:5px}
+.efill{height:100%;background:linear-gradient(90deg,#ffab00,#00e676);transition:width .2s}
 .brow{display:flex;gap:8px;margin-top:8px}
-.b-ad{flex:2;padding:11px;border:none;border-radius:14px;background:linear-gradient(135deg,#00b0ff,#00e676);color:#041812;font-weight:900;font-size:12px}
-.b-ev{flex:1;padding:11px;border:none;border-radius:14px;background:linear-gradient(135deg,#7c4dff,#ea80fc);color:#fff;font-weight:900;font-size:12px}
-.list{display:flex;flex-direction:column;gap:8px;padding-bottom:10px}
-.card{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);padding:10px 12px;border-radius:14px}
+.b-ad{flex:2;padding:11px;border:none;border-radius:10px;background:linear-gradient(90deg,#7c4dff,#00b0ff);color:#fff;font-weight:800;font-size:12px;cursor:pointer}
+.b-ev{flex:1;padding:11px;border:none;border-radius:10px;background:rgba(255,171,0,.2);border:1px solid #ffab00;color:#ffd740;font-weight:800;font-size:12px;cursor:pointer}
+.list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:2px}
+.card{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);padding:10px;border-radius:12px}
 .il{display:flex;align-items:center;gap:10px}
-.em{font-size:25px}
+.em{font-size:26px}
 .nm{font-weight:800;font-size:13px}
-.ds{font-size:11px;color:#80cbc4}
-.buy{background:#00e676;color:#042014;font-weight:900;font-size:11px;padding:7px 10px;border-radius:10px;white-space:nowrap}
+.ds{font-size:11px;color:#80cbc4;margin-top:2px}
+.buy{background:#00e676;color:#042014;border:none;padding:8px 12px;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer;min-width:78px;text-align:center}
 .buy.lk{background:rgba(255,255,255,.12);color:#78909c}
 .buy.dn{background:#00b0ff;color:#041824}
-.box{background:rgba(30,40,70,.85);border:1px solid rgba(124,77,255,.4);border-radius:16px;padding:12px;margin-bottom:10px}
+.box{background:rgba(30,40,70,.85);border:1px solid rgba(255,255,255,.1);padding:12px;border-radius:12px;margin-bottom:8px}
 .r-in{display:flex;gap:6px;margin-top:8px}
-.r-in input{flex:1;padding:8px;border-radius:10px;border:1px solid #5c6bc0;background:#0d1326;color:#fff;user-select:text}
-.r-in button{padding:8px 12px;border:none;border-radius:10px;background:#00e676;color:#042014;font-weight:900}
-.nav{display:flex;gap:6px;background:rgba(10,15,30,.9);padding:5px;border-radius:16px}
-.nb{flex:1;padding:9px 2px;border:none;border-radius:12px;background:transparent;color:#9fa8da;font-weight:800;font-size:11px}
+.r-in input{flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff;font-size:13px;outline:none}
+.r-in button{padding:8px 12px;border:none;border-radius:8px;background:#00e676;color:#042014;font-weight:800;cursor:pointer}
+.nav{display:flex;gap:6px;background:rgba(15,22,42,.95);padding:6px;border-radius:14px;margin-top:6px;border:1px solid rgba(255,255,255,.08)}
+.nb{flex:1;padding:9px 2px;border:none;border-radius:10px;background:transparent;color:#90a4ae;font-weight:700;font-size:11px;cursor:pointer}
 .nb.act{background:rgba(124,77,255,.35);color:#fff}
-.flt{position:absolute;font-weight:900;color:#00e676;font-size:22px;pointer-events:none;animation:up .7s forwards;z-index:20}
-@keyframes up{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-75px)}}
-.mod{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
-.mbox{background:#162038;border:1px solid #7c4dff;border-radius:18px;padding:18px;max-width:340px;font-size:12px;line-height:1.4}
-.comet{position:fixed;font-size:38px;z-index:50;animation:cfly 6s linear forwards}
-@keyframes cfly{0%{top:15%;left:-40px}100%{top:65%;left:110%}}
+.flt{position:absolute;font-weight:900;color:#00e676;pointer-events:none;font-size:18px;animation:up .8s ease-out forwards}
+@keyframes up{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-55px)}}
+.mod{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px}
+.mbox{background:#162038;border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:16px;max-width:340px;width:100%;font-size:13px;line-height:1.45}
+.comet{position:fixed;font-size:38px;z-index:50;cursor:pointer;animation:cfly 7s linear forwards}
+@keyframes cfly{0%{top:15%;left:-45px;transform:rotate(0deg)}100%{top:65%;left:110%;transform:rotate(45deg)}}
+.sec-t{font-size:11px;font-weight:800;color:#ffab00;text-transform:uppercase;letter-spacing:.5px;margin:4px 0 6px}
 </style>
 </head>
-<body>
-<div id="comet" class="comet hide">☄️</div>
-
-<div class="top">
-<div class="r-row"><span id="rk">🧪 Ур. 1/15: Пробирка</span><div><span class="badge" id="cr">💎 0</span><button class="h-btn" id="open-h">❓</button></div></div>
-<div class="bar"><div class="fill" id="xpf"></div></div>
-<div class="bal"><span id="bal">0</span> ⚛️</div>
-<div class="sub">Авто: +<span id="cps">0</span>/сек • Клик: +<span id="ckv">2</span></div>
-</div>
-
-<div id="evb" class="ev hide">🌠 Метеоритный дождь x3!</div>
-
-<div class="tab act" id="t-lab">
-<div class="cap" id="desc">Зарождение материи в пробирке</div>
-<div class="stage"><div class="glow" id="flask"><div class="obj" id="skin">🧪</div></div></div>
-<div class="ebox">
-<div class="ehd"><span>⚡ Энергия</span><span><span id="en">200</span>/<span id="men">200</span></span></div>
-<div class="bar"><div class="efill" id="enf"></div></div>
-</div>
-<div class="brow">
-<button class="b-ad" id="b-ad">📺 Реклама: x2 на 60с</button>
-<button class="b-ev" id="b-ev">🎲 Ивент</button>
-</div>
-</div>
-
-<div class="tab" id="t-shop"><div class="list" id="l-shop"></div></div>
-
-<div class="tab" id="t-sec">
-<div class="box">
-<div style="font-weight:900;color:#ea80fc;margin-bottom:4px">🧩 Космический Шифр</div>
-<div id="rq" style="font-size:12px"></div>
-<div class="r-in"><input id="ra" placeholder="Ответ..."><button id="rs">ОК</button></div>
-<div id="rst" style="font-size:11px;color:#ffea00;margin-top:5px"></div>
-</div>
-<div class="box" style="text-align:center">
-<div style="font-weight:900;color:#ea80fc;margin-bottom:4px">🕳️ Гравитационный Коллапс</div>
-<div style="font-size:11px;margin-bottom:8px">Сброс прогресса за кристаллы 💎 (+25% к доходу за каждый)</div>
-<button id="b-pr" style="width:100%;padding:10px;border:none;border-radius:12px;background:linear-gradient(90deg,#7c4dff,#ff4081);color:#fff;font-weight:900">Коллапс: +0 💎</button>
-</div>
-</div>
-
-<div class="tab" id="t-qst">
-<div class="box" id="dbox"></div>
-<div class="list" id="l-qst"></div>
-</div>
-
-<div class="nav">
-<button class="nb act" data-t="t-lab">🌌 Объект</button>
-<button class="nb" data-t="t-shop">🚀 Развитие</button>
-<button class="nb" data-t="t-sec">🧩 Тайны</button>
-<button class="nb" data-t="t-qst">🏆 Опыты</button>
-</div>
-
-<div id="hmod" class="mod hide">
-<div class="mbox">
-<h3 style="color:#00e676;margin-top:0">📖 Инструкция TapLab</h3>
-<p>1. Нажимайте на объект (можно несколькими пальцами), чтобы добывать атомы ⚛️.</p>
-<p>2. Покупайте улучшения во вкладке «Развитие» для пассивного дохода.</p>
-<p>3. Ловите пролетающие кометы ☄️ и разгадывайте тайны космоса.</p>
-<p>4. Пройдите 15 стадий эволюции от Пробирки 🧪 до сверхмассивной чёрной дыры <b>TON 618 🕳️</b>!</p>
-<button id="close-h" style="width:100%;padding:10px;border:none;border-radius:12px;background:#00e676;color:#042014;font-weight:900">Понятно!</button>
-</div>
-</div>
-<script>
-const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
-if(tg && tg.expand) tg.expand();
-
-const RANKS=[
-{l:1,n:"Пробирка",d:"Зарождение материи в стекле",x:250,s:"🧪"},
-{l:2,n:"Перегонный куб",d:"Алхимический синтез",x:1500,s:"⚗️"},
-{l:3,n:"Спираль ДНК",d:"Формирование молекул",x:8000,s:"🧬"},
-{l:4,n:"Атомное ядро",d:"Контроль распада",x:40000,s:"⚛️"},
-{l:5,n:"Плазма",d:"Энергия звёздного вещества",x:180000,s:"🔮"},
-{l:6,n:"Астероид",d:"Выход в открытый космос",x:750000,s:"☄️"},
-{l:7,n:"Планета Земля",d:"Масса обитаемого мира",x:3e6,s:"🌍"},
-{l:8,n:"Газовый гигант",d:"Гравитация Юпитера",x:12e6,s:"🪐"},
-{l:9,n:"Жёлтый карлик",d:"Термоядерная печь звезды",x:5e7,s:"☀️"},
-{l:10,n:"Сверхгигант",d:"Свет миллионов солнц",x:25e7,s:"🌟"},
-{l:11,n:"Сверхновая",d:"Космический взрыв",x:12e8,s:"💥"},
-{l:12,n:"Нейтронная звезда",d:"Сверхплотная материя",x:6e9,s:"💫"},
-{l:13,n:"Галактика",d:"Миллиарды звёзд",x:3e10,s:"🌌"},
-{l:14,n:"Квазар",d:"Самый яркий маяк Вселенной",x:18e10,s:"🌀"},
-{l:15,n:"TON 618",d:"Чёрная дыра (66 млрд масс Солнца)",x:12e11,s:"🕳️"}
-];
-
-const UPG=[
-{id:"p1",n:"Точная пипетка",i:"💧",t:"c",c:25,p:2,d:"+2 ⚛️ за клик"},
-{id:"p2",n:"Бак энергии",i:"🔋",t:"e",c:120,p:60,d:"+60 к макс. энергии"},
-{id:"p3",n:"Горелка",i:"🔥",t:"a",c:60,p:3,d:"+3 ⚛️/сек"},
-{id:"p4",n:"Центрифуга",i:"🌀",t:"a",c:420,p:18,d:"+18 ⚛️/сек"},
-{id:"p5",n:"Реактор",i:"☢️",t:"a",c:3200,p:115,d:"+115 ⚛️/сек"},
-{id:"p6",n:"Грави-луч",i:"⚡",t:"c",c:15000,p:120,d:"+120 ⚛️ за клик"},
-{id:"p7",n:"Коллайдер",i:"⚛️",t:"a",c:25000,p:780,d:"+780 ⚛️/сек"},
-{id:"p8",n:"Кузница планет",i:"🪐",t:"a",c:280000,p:6200,d:"+6.2K ⚛️/сек"},
-{id:"p9",n:"Сфера Дайсона",i:"☀️",t:"a",c:2200000,p:45000,d:"+45K ⚛️/сек"},
-{id:"p10",n:"Ядро Квазара",i:"🌌",t:"a",c:18e7,p:2800000,d:"+2.8M ⚛️/сек"},
-{id:"p11",n:"Горизонт TON 618",i:"🕳️",t:"a",c:16e8,p:25000000,d:"+25M ⚛️/сек"}
-];
-
-const QST=[
-{id:"q1",n:"Первая капля",d:"Накопить 500 ⚛️",g:500,r:400,t:"tot"},
-{id:"q2",n:"Юный физик",d:"Сделать 100 кликов",g:100,r:800,t:"clk"},
-{id:"q3",n:"Автоматизация",d:"Достичь 50 ⚛️/сек",g:50,r:3000,t:"cps"},
-{id:"q4",n:"Охотник за кометами",d:"Поймать 1 комету",g:1,r:15000,t:"cmt"},
-{id:"q5",n:"Масса Земли",d:"Накопить 10M ⚛️",g:1e7,r:3e6,t:"tot"},
-{id:"q6",n:"Сердце Галактики",d:"Накопить 10B ⚛️",g:1e10,r:25e8,t:"tot"},
-{id:"q7",n:"Масса TON 618",d:"Накопить 66T ⚛️",g:66e12,r:15e12,t:"tot"}
-];
-
-const RID=[
-{q:"Самая массивная чёрная дыра во Вселенной?",a:["ton 618","тон 618","ton618"],r:5000},
-{q:"Самая большая планета Солнечной системы?",a:["юпитер","jupiter"],r:15000},
-{q:"Ближайшая к Земле звезда?",a:["солнце","sun"],r:50000},
-{q:"Как называется наша галактика?",a:["млечный путь","milky way"],r:250000}
-];
-
-let st = JSON.parse(localStorage.getItem('tl_fix_v1')) || {
-b:0,tot:0,clk:0,cmt:0,prs:0,xp:0,en:200,cr:0,ri:0,
-lv:{p1:0,p2:0,p3:0,p4:0,p5:0,p6:0,p7:0,p8:0,p9:0,p10:0,p11:0},
-cq:[],dd:"",ds:0
-};
-
-let bm=1,bt=0,em=1,et=0;
-function pb(){return 1+(st.cr*0.25);}
-function men(){return 200+(st.lv.p2*60);}
-function ckp(){return Math.floor((2+st.lv.p1*2+st.lv.p6*120)*pb()*bm*em);}
-function cps(){let s=0;UPG.forEach(u=>{if(u.t==="a")s+=st.lv[u.id]*u.p;});return Math.floor(s*pb()*bm*em);}
-function fmt(n){
-n=Math.floor(n);
-if(n>=1e15)return(n/1e15).toFixed(2)+"Qa";if(n>=1e12)return(n/1e12).toFixed(2)+"T";
-if(n>=1e9)return(n/1e9).toFixed(2)+"B";if(n>=1e6)return(n/1e6).toFixed(2)+"M";
-if(n>=1e4)return(n/1e3).toFixed(1)+"K";return n;
-}
-function rk(){for(let i=RANKS.length-1;i>=0;i--)if(st.xp>=(i===0?0:RANKS[i-1].x))return RANKS[i];return RANKS;}
-    function ui(){
-const r=rk(),me=men();
-document.getElementById('rk').innerText=`Ур. ${r.l}/15: ${r.n}`;
-document.getElementById('desc').innerText=r.d;
-document.getElementById('skin').innerText=r.s;
-document.getElementById('cr').innerText=`💎 ${st.cr} (+${st.cr*25}%)`;
-const px=r.l===1?0:RANKS[r.l-2].x;
-document.getElementById('xpf').style.width=Math.min(100,Math.max(0,((st.xp-px)/(r.x-px))*100))+"%";
-document.getElementById('bal').innerText=fmt(st.b);
-document.getElementById('cps').innerText=fmt(cps());
-document.getElementById('ckv').innerText=fmt(ckp());
-document.getElementById('en').innerText=Math.floor(st.en);
-document.getElementById('men').innerText=me;
-document.getElementById('enf').style.width=(st.en/me*100)+"%";
-
-const pend=st.tot<100000?0:Math.floor(Math.sqrt(st.tot/100000));
-document.getElementById('b-pr').innerText=pend>0?`🕳️ Коллапсировать: +${pend} 💎`:`Нужно 100K ⚛️ для коллапса`;
-
-const sl=document.getElementById('l-shop');sl.innerHTML='';
-UPG.forEach(u=>{
-const c=Math.floor(u.c*Math.pow(1.56,st.lv[u.id]));
-const d=document.createElement('div');d.className='card';
-d.innerHTML=`<div class="il"><div class="em">${u.i}</div><div><div class="nm">${u.n} [${st.lv[u.id]}]</div><div class="ds">${u.d}</div></div></div><div class="buy ${st.b>=c?'':'lk'}">${fmt(c)} ⚛️</div>`;
-d.onclick=()=>{if(st.b>=c){st.b-=c;st.lv[u.id]++;st.xp+=15+st.lv[u.id]*5;ui();}};
-sl.appendChild(d);
-});
-
-const ql=document.getElementById('l-qst');ql.innerHTML='';
-QST.forEach(q=>{
-const cl=st.cq.includes(q.id);
-const v=q.t==="tot"?st.tot:(q.t==="clk"?st.clk:(q.t==="cmt"?st.cmt:cps()));
-const rd=v>=q.g&&!cl;
-const d=document.createElement('div');d.className='card';
-d.innerHTML=`<div class="il"><div class="em">${cl?'✅':'🏆'}</div><div><div class="nm">${q.n}</div><div class="ds">${q.d} (${fmt(Math.min(v,q.g))}/${fmt(q.g)})</div></div></div><div class="buy ${cl?'dn':(rd?'':'lk')}">${cl?'Готово':'+'+fmt(q.r)+' ⚛️'}</div>`;
-d.onclick=()=>{if(rd){st.cq.push(q.id);st.b+=q.r;st.xp+=250;ui();}};
-ql.appendChild(d);
-});
-
-const rq=document.getElementById('rq');
-if(st.ri>=RID.length){rq.innerText="🎉 Все загадки разгаданы!";}
-else{rq.innerText=`Загадка #${st.ri+1}: ${RID[st.ri].q} (+${fmt(RID[st.ri].r)} ⚛️)`;}
-
-const td=new Date().toDateString(),canD=st.dd!==td,dr=Math.floor(1000*(st.ds+1)*pb());
-document.getElementById('dbox').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><div><b>🎁 Бонус (День ${st.ds+1})</b><div style="font-size:11px;color:#80cbc4">+${fmt(dr)} ⚛️</div></div><button id="d-btn" class="buy ${canD?'':'dn'}">${canD?'Забрать':'Забрано'}</button></div>`;
-document.getElementById('d-btn').onclick=()=>{if(st.dd!==td){st.b+=dr;st.tot+=dr;st.ds++;st.dd=td;ui();}};
-
-localStorage.setItem('tl_fix_v1',JSON.stringify(st));
-}
-
-document.getElementById('flask').addEventListener('pointerdown',(e)=>{
-if(st.en>=1){
-const g=ckp();st.b+=g;st.tot+=g;st.clk++;st.xp+=Math.max(1,Math.floor(Math.log10(g+10)));st.en-=1;
-if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light');
-const el=document.createElement('div');el.className='flt';el.innerText='+'+fmt(g);
-el.style.left=(e.clientX-15)+'px';el.style.top=(e.clientY-35)+'px';
-document.body.appendChild(el);setTimeout(()=>el.remove(),700);
-ui();
-}
-});
-
-document.querySelectorAll('.nb').forEach(btn=>{
-btn.onclick=()=>{
-document.querySelectorAll('.tab').forEach(t=>t.classList.remove('act'));
-document.querySelectorAll('.nb').forEach(b=>b.classList.remove('act'));
-document.getElementById(btn.dataset.t).classList.add('act');
-btn.classList.add('act');
-};
-});
-
-document.getElementById('open-h').onclick=()=>document.getElementById('hmod').classList.remove('hide');
-document.getElementById('close-h').onclick=()=>document.getElementById('hmod').classList.add('hide');
-
-document.getElementById('rs').onclick=()=>{
-if(st.ri>=RID.length)return;
-const ans=document.getElementById('ra').value.trim().toLowerCase();
-if(RID[st.ri].a.includes(ans)){
-const rw=Math.floor(RID[st.ri].r*pb());st.b+=rw;st.tot+=rw;st.ri++;
-document.getElementById('ra').value='';document.getElementById('rst').innerText=`✅ Верно! +${fmt(rw)} ⚛️`;ui();
-}else{document.getElementById('rst').innerText='❌ Неверно, попробуйте снова!';}
-};
-
-document.getElementById('b-pr').onclick=()=>{
-const pend=st.tot<100000?0:Math.floor(Math.sqrt(st.tot/100000));
-if(pend>0&&confirm(`Совершить коллапс за +${pend} 💎?`)){
-st.cr+=pend;st.prs++;st.b=0;st.tot=0;st.en=200;
-for(let k in st.lv)st.lv[k]=0;ui();
-}
-};
-
-document.getElementById('b-ev').onclick=()=>{
-if(et>0)return;em=3;et=25;document.getElementById('evb').classList.remove('hide');
-};
-
-document.getElementById('b-ad').onclick=()=>{
-if(bt>0)return;const bn=Math.max(500,cps()*60);st.b+=bn;st.tot+=bn;st.en=men();bm=2;bt=60;ui();
-};
-
-const cm=document.getElementById('comet');
-cm.onclick=()=>{const bn=Math.max(500,cps()*45);st.b+=bn;st.tot+=bn;st.cmt++;cm.classList.add('hide');alert(`☄️ Комета поймана! +${fmt(bn)} ⚛️`);ui();};
-
-setInterval(()=>{
-const c=cps(),me=men();
-if(c>0){st.b+=c;st.tot+=c;st.xp+=Math.max(1,Math.floor(Math.log10(c+10)));}
-if(st.en<me)st.en=Math.min(me,st.en+me*0.015);
-if(bt>0){bt--;document.getElementById('b-ad').innerText=`🔥 x2 (${bt}с)`;if(bt===0){bm=1;document.getElementById('b-ad').innerText='📺 Реклама: x2 на 60с';}}
-if(et>0){et--;document.getElementById('evb').innerText=`🌠 Метеоритный дождь x3 (${et}с)`;if(et===0){em=1;document.getElementById('evb').classList.add('hide');}}
-if(cm.classList.contains('hide')&&Math.random()<0.04){cm.classList.remove('hide');setTimeout(()=>cm.classList.add('hide'),5800);}
-ui();
-},1000);
-
-ui();
-</script>
-</body>
-</html>
