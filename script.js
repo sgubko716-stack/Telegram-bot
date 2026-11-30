@@ -80,4 +80,3 @@ body {
 .modal-box h3 { margin-top: 0; color: #00e676; }
 .modal-box p { font-size: 12px; line-height: 1.4; color: #e0f7fa; margin: 8px 0; }
 .close-modal-btn { width: 100%; margin-top: 12px; padding: 10px; border: none; border-radius: 12px; background: #00e676; color: #042014; font-weight: 900; cursor: pointer; }
-    
