@@ -192,8 +192,11 @@ body.winter .glow{background:radial-gradient(circle,rgba(38,198,218,.35),rgba(17
   </div>
 </div>
 <script>
+window.onerror=function(m,u,l){document.getElementById('desc').innerText='Err '+l+': '+m;document.getElementById('desc').style.color='#ff5252';};
 const tg=(window.Telegram&&window.Telegram.WebApp)?window.Telegram.WebApp:null;
 if(tg&&tg.expand)tg.expand();
+
+function idx(arr,i){return arr.slice(i,i+1).pop();}
 
 const RANKS=new Array(
   {l:1,n:"Пробирка",s:"🧪",x:0,d:"Зарождение материи"},{l:2,n:"Капля реагента",s:"💧",x:4500,d:"Химические связи"},
@@ -250,7 +253,6 @@ function mergeState(p){
   if(!p||typeof p!=='object')return;
   st=Object.assign({},def,st,p);
   st.lv=Object.assign({},def.lv,st.lv,p.lv||{});
-  if(p.lv){if(p.lv.p1&&!st.lv.c1)st.lv.c1=Math.min(MAX_LV,p.lv.p1);if(p.lv.p2&&!st.lv.e1)st.lv.e1=Math.min(MAX_LV,p.lv.p2);if(p.lv.p3&&!st.lv.p1)st.lv.p1=Math.min(MAX_LV,p.lv.p3);}
   st.dp=Object.assign({},def.dp,st.dp,p.dp||{});st.mp=Object.assign({},def.mp,st.mp,p.mp||{});
   new Array('cq','dq','dc','mq','mc','wds').forEach(k=>{if(!Array.isArray(st[k]))st[k]=new Array();});
 }
@@ -267,11 +269,9 @@ function mergeState(p){
   }
 })();
 
-let cloudTick=0;
 function save(){
   const d=JSON.stringify(st);
   try{localStorage.setItem('taplab_save',d);localStorage.setItem('taplab_v2',d);if(legacyKey)localStorage.setItem(legacyKey,d);}catch(e){}
-  if(++cloudTick>=10&&tg&&tg.CloudStorage){cloudTick=0;try{tg.CloudStorage.setItem('taplab_cloud',d);}catch(e){}}
 }
 
 function checkTimers(){
@@ -287,14 +287,14 @@ const men=()=>200+TREE.en.reduce((s,u)=>s+(st.lv[u.id]||0)*u.v,0);
 const ckp=()=>Math.floor((2+TREE.cl.reduce((s,u)=>s+(st.lv[u.id]||0)*u.v,0))*pb()*bm*em);
 const cps=()=>Math.floor(TREE.ps.reduce((s,u)=>s+(st.lv[u.id]||0)*u.v,0)*pb()*bm*em);
 function fmt(n){n=Math.floor(n);if(n>=1e21)return(n/1e21).toFixed(2)+"Sx";if(n>=1e18)return(n/1e18).toFixed(2)+"Qi";if(n>=1e15)return(n/1e15).toFixed(2)+"Qa";if(n>=1e12)return(n/1e12).toFixed(2)+"T";if(n>=1e9)return(n/1e9).toFixed(2)+"B";if(n>=1e6)return(n/1e6).toFixed(2)+"M";if(n>=1e4)return(n/1e3).toFixed(1)+"K";return n.toString();}
-function rk(){for(let i=RANKS.length-1;i>=0;i--)if(st.xp>=RANKS.at(i).x)return RANKS.at(i);return RANKS.at(0);}
+function rk(){for(let i=RANKS.length-1;i>=0;i--){const item=idx(RANKS,i);if(item&&st.xp>=item.x)return item;}return idx(RANKS,0);}
 (function(){const sb=document.getElementById('snow-box');for(let i=0;i<22;i++){const f=document.createElement('div');f.className='flake';f.innerText=i%3===0?'❄️':'•';f.style.left=(Math.random()*100)+'%';f.style.animationDuration=(3+Math.random()*4)+'s';f.style.animationDelay=(Math.random()*3)+'s';sb.appendChild(f);}})();
   function renderBranch(title,cls,items){
   const col=document.createElement('div');col.className='b-col';
   col.innerHTML=`<div class="b-title ${cls}">${title}</div>`;
-  items.forEach((u,idx)=>{
+  items.forEach((u,i)=>{
     const lv=st.lv[u.id]||0,un=!u.req||(st.lv[u.req]||0)>=REQ_LV;
-    if(idx>0){const s=document.createElement('div');s.className='stem'+(un?'':' lk');col.appendChild(s);}
+    if(i>0){const s=document.createElement('div');s.className='stem'+(un?'':' lk');col.appendChild(s);}
     const c=Math.floor(u.c*Math.pow(1.78,lv)),mx=lv>=MAX_LV,nd=document.createElement('div');
     nd.className='node'+(mx?' mx':(!un?' lk':''));
     nd.innerHTML=`<div class="n-ic">${u.i}</div><div class="n-nm">${u.n}</div><div class="n-lv">${lv}/${MAX_LV} ур.</div><div class="${mx?'n-pr mx':((!un||st.b<c)?'n-pr no':'n-pr')}">${mx?'MAX':(!un?`🔒 Ур.${REQ_LV}`:fmt(c))}</div>`;
@@ -312,7 +312,7 @@ function updateTop(){
   const r=rk(),me=men();
   document.getElementById('rk').innerText=`${r.s} Ур. ${r.l}/${RANKS.length}: ${r.n}`;
   document.getElementById('desc').innerText=r.d;document.getElementById('skin').innerText=r.s;document.getElementById('cr').innerText=fmt(st.cr);
-  const nx=RANKS.at(r.l)?RANKS.at(r.l).x:r.x,pct=r.l>=RANKS.length?100:Math.min(100,((st.xp-r.x)/(nx-r.x))*100);
+  const nextR=idx(RANKS,r.l),nx=nextR?nextR.x:r.x,pct=r.l>=RANKS.length?100:Math.min(100,((st.xp-r.x)/(nx-r.x))*100);
   document.getElementById('xpf').style.width=pct+"%";document.getElementById('bal').innerText=fmt(st.b);
   document.getElementById('cps').innerText=fmt(cps());document.getElementById('ckv').innerText=fmt(ckp());
   document.getElementById('en').innerText=Math.floor(st.en);document.getElementById('men').innerText=me;
@@ -324,7 +324,8 @@ function ui(){
   const pend=getPendingCr(),reqPr=getPrestigeReq();
   document.getElementById('b-pr').innerText=pend>0?`Коллапс (${st.prs+1}): +${fmt(pend)} 💎`:`Нужно ${fmt(reqPr)} массы для коллапса`;
   document.getElementById('b-spin').innerText=st.fspin!==todayStr()?'Крутить рулетку (Бесплатно 1/1)':`Крутить рулетку (${getSpinCost()} 💎)`;
-  document.getElementById('rq').innerText=st.ri<RID.length?RID.at(st.ri).q:"Все тайны Вселенной разгаданы!";
+  const curRid=idx(RID,st.ri);
+  document.getElementById('rq').innerText=curRid?curRid.q:"Все тайны Вселенной разгаданы!";
 
   const tc=document.getElementById('tree-cols');tc.innerHTML='';
   tc.appendChild(renderBranch('⚡ Энергия','t-en',TREE.en));
@@ -360,7 +361,7 @@ function ui(){
     d.querySelector('button').onclick=()=>{if(rd){st.cq.push(q.id);st.b+=q.r;st.tot+=q.r;save();ui();}};
     ql.appendChild(d);
   });
-  }
+}
   document.getElementById('b-wd').onclick=()=>{
   const u=document.getElementById('st-user').value.trim(),out=document.getElementById('wd-st');
   if(!u){out.style.color='#ff5252';out.innerText='Введите ваш @username в Telegram!';return;}
@@ -375,7 +376,7 @@ document.getElementById('b-spin').onclick=()=>{
   if(free)st.fspin=todayStr();else{st.cr-=cost;st.paidSpins=(st.paidSpins||0)+1;}
   spinning=true;document.getElementById('rl-res').innerText='Крутим...';
   for(let i=0;i<6;i++)document.getElementById('rl-'+i).classList.remove('win','act');
-  const w=new Array(0,0,0,1,1,2,3,3,4,5,5,5),win=w.at(Math.floor(Math.random()*w.length));
+  const w=new Array(0,0,0,1,1,2,3,3,4,5,5,5),win=idx(w,Math.floor(Math.random()*w.length));
   let step=0,tot=18+win;
   const t=setInterval(()=>{
     for(let i=0;i<6;i++)document.getElementById('rl-'+i).classList.remove('act');
@@ -394,22 +395,22 @@ document.getElementById('b-spin').onclick=()=>{
   },90);ui();
 };
 
-document.getElementById('tap').addEventListener('pointerdown',e=>{
+document.getElementById('tap').onclick=e=>{
   if(st.en<1)return;st.en--;const v=ckp();
   st.b+=v;st.tot+=v;st.xp+=v;st.clk++;st.dp.d_clk++;st.dp.d_mas+=v;st.mp.m_clk++;st.mp.m_mas+=v;
-  if(++tapCount%4===0){const f=document.createElement('div');f.className='flt';f.innerText=(et>0?'❄️+':'+')+fmt(v);f.style.left=(e.clientX-10)+'px';f.style.top=(e.clientY-14)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),380);}
+  if(++tapCount%3===0){const f=document.createElement('div');f.className='flt';f.innerText=(et>0?'❄️+':'+')+fmt(v);f.style.left='48%';f.style.top='42%';document.body.appendChild(f);setTimeout(()=>f.remove(),380);}
   if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light');
   updateTop();
-});
+};
 
 document.querySelectorAll('.nb').forEach(b=>{b.onclick=()=>{document.querySelectorAll('.tab,.nb').forEach(x=>x.classList.remove('act'));document.getElementById(b.dataset.t).classList.add('act');b.classList.add('act');ui();};});
 document.getElementById('open-h').onclick=()=>document.getElementById('hmod').classList.remove('hide');
 document.getElementById('close-h').onclick=()=>document.getElementById('hmod').classList.add('hide');
 
 document.getElementById('rs').onclick=()=>{
-  if(st.ri>=RID.length)return;
+  const curRid=idx(RID,st.ri);if(!curRid)return;
   const a=document.getElementById('ra').value.trim().toLowerCase();
-  if(RID.at(st.ri).a.includes(a)){const rw=Math.floor(RID.at(st.ri).r*pb());st.b+=rw;st.tot+=rw;st.ri++;document.getElementById('ra').value='';document.getElementById('rst').innerText=`Верно! +${fmt(rw)} массы!`;save();ui();}
+  if(curRid.a.includes(a)){const rw=Math.floor(curRid.r*pb());st.b+=rw;st.tot+=rw;st.ri++;document.getElementById('ra').value='';document.getElementById('rst').innerText=`Верно! +${fmt(rw)} массы!`;save();ui();}
   else document.getElementById('rst').innerText='Неверно, попробуйте ещё!';
 };
 
@@ -422,8 +423,6 @@ document.getElementById('b-ev').onclick=()=>{if(et>0||ecd>0)return;em=2.5;et=35;
 document.getElementById('b-ad').onclick=()=>{if(bt>0)return;bm=2;bt=40;st.dp.d_ad++;save();ui();};
 const cm=document.getElementById('comet');
 cm.onclick=()=>{const bn=Math.max(400,cps()*15,ckp()*20);st.b+=bn;st.tot+=bn;st.cmt++;st.dp.d_cmt++;st.dp.d_mas+=bn;st.mp.m_cmt++;st.mp.m_mas+=bn;cm.classList.add('hide');save();ui();};
-
-if(tg&&tg.CloudStorage){try{tg.CloudStorage.getItem('taplab_cloud',(e,v)=>{if(!e&&v){try{const c=JSON.parse(v);if((c.tot||0)>(st.tot||0)||(c.cr||0)>(st.cr||0)){mergeState(c);save();ui();}}catch(x){}}});}catch(x){}}
 
 setInterval(()=>{
   const c=cps(),me=men();
