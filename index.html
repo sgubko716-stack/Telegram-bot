@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cookie Clicker</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body {
+            margin: 0; padding: 15px;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: radial-gradient(circle at top, #5d4037 0%, #2d1b15 100%);
+            color: #fff8e1;
+            display: flex; flex-direction: column; justify-content: space-between;
+            height: 100vh; overflow: hidden;
+        }
+        .header {
+            text-align: center; background: rgba(0, 0, 0, 0.35);
+            border-radius: 20px; padding: 12px;
+            border: 1px solid rgba(255, 224, 130, 0.2);
+        }
+        .cookies-count { font-size: 38px; font-weight: 900; color: #ffca28; text-shadow: 0 3px 10px rgba(0,0,0,0.5); }
+        .cps-text { font-size: 13px; color: #ffe082; opacity: 0.9; margin-top: 2px; }
+        .cookie-stage { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
+        .cookie-btn {
+            font-size: 165px; line-height: 1; cursor: pointer; transition: transform 0.07s ease;
+            filter: drop-shadow(0 15px 25px rgba(0,0,0,0.6)); animation: slowSpin 25s linear infinite;
+        }
+        .cookie-btn:active { transform: scale(0.88) !important; }
+        @keyframes slowSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .shop {
+            background: rgba(0, 0, 0, 0.45); border-radius: 20px; padding: 12px;
+            display: flex; flex-direction: column; gap: 8px; border: 1px solid rgba(255, 224, 130, 0.15);
+        }
+        .shop-item {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255, 255, 255, 0.08); padding: 10px 14px; border-radius: 14px; cursor: pointer;
+        }
+        .shop-item:active { background: rgba(255, 255, 255, 0.18); }
+        .item-info { display: flex; align-items: center; gap: 10px; }
+        .item-icon { font-size: 26px; }
+        .item-title { font-weight: 800; font-size: 14px; }
+        .item-sub { font-size: 11px; color: #d7ccc8; }
+        .item-buy { background: #ffca28; color: #3e2723; font-weight: 900; font-size: 13px; padding: 6px 12px; border-radius: 10px; }
+        .btn-ad {
+            width: 100%; padding: 12px; border: none; border-radius: 14px;
+            background: linear-gradient(135deg, #00c853 0%, #64dd17 100%);
+            color: #052e16; font-weight: 900; font-size: 14px; cursor: pointer; margin-top: 4px;
+        }
+        .floating {
+            position: absolute; font-weight: 900; color: #ffca28; font-size: 22px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.8); pointer-events: none; animation: floatUp 0.7s ease-out forwards;
+        }
+        @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-75px) scale(1.2); } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="cookies-count"><span id="cookies">0</span> 🍪</div>
+        <div class="cps-text">Выпечка: <span id="cps">0</span>/сек • Клик: +<span id="click-val">1</span></div>
+    </div>
+    <div class="cookie-stage"><div class="cookie-btn" id="big-cookie">🍪</div></div>
+    <div class="shop">
+        <div class="shop-item" id="buy-cursor">
+            <div class="item-info"><div class="item-icon">👆</div><div><div class="item-title">Усиленный клик (<span id="lvl-cursor">1</span>)</div><div class="item-sub">+1 печенька за нажатие</div></div></div>
+            <div class="item-buy"><span id="cost-cursor">15</span> 🍪</div>
+        </div>
+        <div class="shop-item" id="buy-grandma">
+            <div class="item-info"><div class="item-icon">👵</div><div><div class="item-title">Бабушка-пекарь (<span id="lvl-grandma">0</span>)</div><div class="item-sub">+3 печеньки в секунду</div></div></div>
+            <div class="item-buy"><span id="cost-grandma">50</span> 🍪</div>
+        </div>
+        <div class="shop-item" id="buy-factory">
+            <div class="item-info"><div class="item-icon">🏭</div><div><div class="item-title">Печеньковая фабрика (<span id="lvl-factory">0</span>)</div><div class="item-sub">+20 печенек в секунду</div></div></div>
+            <div class="item-buy"><span id="cost-factory">300</span> 🍪</div>
+        </div>
+        <button class="btn-ad" id="ad-btn">📺 Рекламный буст: +500 печенек!</button>
+    </div>
+    <script>
+        const tg = window.Telegram.WebApp; tg.expand();
+        let state = JSON.parse(localStorage.getItem('cookie_save')) || { cookies: 0, clickPower: 1, costCursor: 15, grandmas: 0, costGrandma: 50, factories: 0, costFactory: 300 };
+        function getCPS() { return (state.grandmas * 3) + (state.factories * 20); }
+        function updateUI() {
+            document.getElementById('cookies').innerText = Math.floor(state.cookies);
+            document.getElementById('cps').innerText = getCPS();
+            document.getElementById('click-val').innerText = state.clickPower;
+            document.getElementById('lvl-cursor').innerText = state.clickPower;
+            document.getElementById('cost-cursor').innerText = state.costCursor;
+            document.getElementById('lvl-grandma').innerText = state.grandmas;
+            document.getElementById('cost-grandma').innerText = state.costGrandma;
+            document.getElementById('lvl-factory').innerText = state.factories;
+            document.getElementById('cost-factory').innerText = state.costFactory;
+            localStorage.setItem('cookie_save', JSON.stringify(state));
+        }
+        document.getElementById('big-cookie').addEventListener('pointerdown', (e) => {
+            state.cookies += state.clickPower;
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+            const el = document.createElement('div'); el.className = 'floating'; el.innerText = `+${state.clickPower}`;
+            el.style.left = (e.clientX - 15) + 'px'; el.style.top = (e.clientY - 30) + 'px';
+            document.body.appendChild(el); setTimeout(() => el.remove(), 700);
+            updateUI();
+        });
+        document.getElementById('buy-cursor').addEventListener('click', () => {
+            if (state.cookies >= state.costCursor) { state.cookies -= state.costCursor; state.clickPower += 1; state.costCursor = Math.floor(state.costCursor * 1.5); updateUI(); }
+        });
+        document.getElementById('buy-grandma').addEventListener('click', () => {
+            if (state.cookies >= state.costGrandma) { state.cookies -= state.costGrandma; state.grandmas += 1; state.costGrandma = Math.floor(state.costGrandma * 1.4); updateUI(); }
+        });
+        document.getElementById('buy-factory').addEventListener('click', () => {
+            if (state.cookies >= state.costFactory) { state.cookies -= state.costFactory; state.factories += 1; state.costFactory = Math.floor(state.costFactory * 1.45); updateUI(); }
+        });
+        document.getElementById('ad-btn').addEventListener('click', () => { state.cookies += 500; updateUI(); alert('Реклама просмотрена! +500 печенек 🍪'); });
+        setInterval(() => { const cps = getCPS(); if (cps > 0) { state.cookies += cps; updateUI(); } }, 1000);
+        updateUI();
+    </script>
+</body>
+</html>
