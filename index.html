@@ -154,7 +154,7 @@ body.cookie-world .hub{background:radial-gradient(circle,#ff8f00,#4e342e);border
     <p>1. Выбирайте мир: <b>Космос</b> или <b>Мир Печенек</b> — у каждого своя прокачка и уровни.</p>
     <p>2. Чтобы открыть следующий узел в ветке, прокачайте предыдущий до <b>15 уровня</b>.</p>
     <p>3. При переходе на новый уровень эволюции ветки <b>сбрасываются</b> и качаются заново.</p>
-    <p>4. Защита от автокликеров ограничивает скорость до <b>9 кликов/сек</b> и блокирует роботов.</p>
+    <p>4. Защита от автокликеров отсекает клики быстрее <b>65 мс</b> и блокирует роботов.</p>
     <button id="close-h" style="width:100%;padding:8px;border:none;border-radius:8px;background:#00e676;color:#000;font-weight:800">Понятно</button>
   </div>
 </div>
@@ -207,12 +207,44 @@ const WORLDS={
 };
 
 const UNLOCK_REQ=15,MAX_LV=30;
-let sndOn=true,actx=null;
+let sndOn=true,actx=null,bgmStep=0,bgmStarted=false;
+const BGM_SPACE=[220,261.6,329.6,392,329.6,261.6,196,246.9,293.7,349.2,293.7,246.9,174.6,220,261.6,329.6];
+const BGM_COOKIE=[261.6,329.6,392,523.3,392,329.6,293.7,349.2,440,587.3,440,349.2,246.9,293.7,392,493.9];
+
+function initAudio(){
+  if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
+  if(actx.state==='suspended')actx.resume();
+}
+function startBGM(){
+  if(bgmStarted)return;
+  bgmStarted=true;
+  setInterval(()=>{
+    if(!sndOn||!actx||actx.state!=='running')return;
+    try{
+      const notes=st.w==='cookie'?BGM_COOKIE:BGM_SPACE;
+      const freq=idx(notes,bgmStep%notes.length);
+      const t=actx.currentTime;
+      const o=actx.createOscillator(),g=actx.createGain();
+      o.type=st.w==='cookie'?'triangle':'sine';
+      o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.035,t);
+      g.gain.exponentialRampToValueAtTime(0.0008,t+0.24);
+      o.connect(g);g.connect(actx.destination);
+      o.start(t);o.stop(t+0.25);
+      if(bgmStep%4===0){
+        const b=actx.createOscillator(),bg=actx.createGain();
+        b.type='sine';b.frequency.setValueAtTime(freq/2,t);
+        bg.gain.setValueAtTime(0.045,t);bg.gain.exponentialRampToValueAtTime(0.001,t+0.35);
+        b.connect(bg);bg.connect(actx.destination);b.start(t);b.stop(t+0.36);
+      }
+      bgmStep++;
+    }catch(e){}
+  },260);
+}
 function playSnd(type){
   if(!sndOn)return;
   try{
-    if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
-    if(actx.state==='suspended')actx.resume();
+    initAudio();startBGM();
     const o=actx.createOscillator(),g=actx.createGain();
     o.connect(g);g.connect(actx.destination);
     const t=actx.currentTime;
@@ -278,7 +310,7 @@ function renderTree(){
   const meta=[['en','⚡ Энергия'],['cl','👆 Клик'],['ps','⚙️ Авто'],['lk','🍀 Удача']];
   const s=curS();
   for(let m=0;m<meta.length;m++){
-    const br=meta[m],title=meta[m],items=curW().tree[br];
+    const pair=idx(meta,m),br=idx(pair,0),title=idx(pair,1),items=curW().tree[br];
     const col=document.createElement('div');col.className='b-col';
     col.innerHTML='<div class="b-hd">'+title+'</div>';
     for(let i=0;i<items.length;i++){
@@ -316,7 +348,7 @@ function renderQuests(){
     d.querySelector('button').onclick=()=>{if(!cl&&ok){st.cq.push(q.id);st.cr+=q.r;playSnd('lvl');save();ui();}};
     ql.appendChild(d);
   }
-            }
+}
   function ui(){
   document.body.className=st.w==='cookie'?'cookie-world':'';
   document.getElementById('w-space').className='w-btn'+(st.w==='space'?' act':'');
@@ -350,7 +382,7 @@ document.getElementById('tap').addEventListener('pointerdown',function(e){
   warnEl.classList.add('hide');
 
   const dt=now-lastTap;
-  if(dt<110)return;
+  if(dt<65)return;
 
   if(lastTap>0&&dt<600){
     intervals.push(dt);
@@ -358,12 +390,12 @@ document.getElementById('tap').addEventListener('pointerdown',function(e){
     if(intervals.length===8){
       const avg=intervals.reduce((a,b)=>a+b,0)/8;
       const diff=intervals.reduce((a,b)=>a+Math.abs(b-avg),0)/8;
-      if(diff<10){banUntil=now+10000;intervals=[];playSnd('warn');showWarn('🤖 Обнаружен ровный ритм автокликера! Блок 10с.');return;}
+      if(diff<8){banUntil=now+10000;intervals=[];playSnd('warn');showWarn('🤖 Обнаружен ровный ритм автокликера! Блок 10с.');return;}
     }
   }
   const cx=Math.round(e.clientX),cy=Math.round(e.clientY);
   if(Math.abs(cx-lastX)<=1&&Math.abs(cy-lastY)<=1){
-    if(++samePos>=10){banUntil=now+10000;samePos=0;playSnd('warn');showWarn('🤖 Клики в одну точку! Блок 10с.');return;}
+    if(++samePos>=12){banUntil=now+10000;samePos=0;playSnd('warn');showWarn('🤖 Клики в одну точку! Блок 10с.');return;}
   }else{samePos=0;}
   lastX=cx;lastY=cy;lastTap=now;
 
@@ -387,9 +419,10 @@ document.getElementById('tap').addEventListener('pointerdown',function(e){
   ui();
 });
 
+document.body.addEventListener('pointerdown',()=>{if(sndOn){try{initAudio();startBGM();}catch(e){}}},{once:true});
 document.getElementById('w-space').onclick=()=>{st.w='space';playSnd('tap');save();ui();};
 document.getElementById('w-cookie').onclick=()=>{st.w='cookie';playSnd('tap');save();ui();};
-document.getElementById('snd-btn').onclick=function(){sndOn=!sndOn;this.textContent=sndOn?'🔊':'🔇';};
+document.getElementById('snd-btn').onclick=function(){sndOn=!sndOn;this.textContent=sndOn?'🔊':'🔇';if(sndOn){try{initAudio();startBGM();}catch(e){}}};
 document.getElementById('open-h').onclick=()=>document.getElementById('hmod').classList.remove('hide');
 document.getElementById('close-h').onclick=()=>document.getElementById('hmod').classList.add('hide');
 
