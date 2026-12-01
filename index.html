@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>TapLab: Путь к TON 618</title>
 <script src="https://telegram.org"></script>
+<script src="https://adsgram.ai"></script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;padding:8px;font-family:system-ui,-apple-system,sans-serif;background:radial-gradient(circle at 50% 20%,#1b2748,#090d1a 80%);color:#fff;height:100vh;display:flex;flex-direction:column;overflow:hidden}
@@ -110,7 +111,7 @@ body.cookie-world .hub{background:radial-gradient(circle,#ff8f00,#4e342e);border
     <div class="ehd"><span>⚡ Энергия</span><span id="en">200/200</span></div>
     <div class="bar"><div class="efill" id="enf"></div></div>
     <div class="brow">
-      <button class="b-ad" id="b-ad">🎬 +100 ⚡</button>
+      <button class="b-ad" id="b-ad">🎬 +10K ⚡</button>
       <button class="b-ev" id="b-ev">❄️ Зима</button>
     </div>
   </div>
@@ -341,14 +342,15 @@ const monthStr=function(){return new Date().toISOString().slice(0,7);};
 function mkWorld(){return{b:0,xp:0,en:200,rlv:1,lv:{}};}
 let st={w:'space',cr:0,clk:0,cmt:0,prs:0,fspin:'',ri:0,dd:'',mm:'',dp:{d_clk:0,d_upg:0,d_cmt:0,d_mas:0},mp:{m_clk:0,m_cmt:0,m_mas:0},cq:new Array(),dc:new Array(),mc:new Array(),space:mkWorld(),cookie:mkWorld()};
 try{
-  const old=localStorage.getItem('taplab_save'),raw=localStorage.getItem('taplab_v4')||old;
+  localStorage.removeItem('taplab_save');
+  localStorage.removeItem('taplab_v4');
+  const raw=localStorage.getItem('taplab_v5_wipe');
   if(raw){
     const p=JSON.parse(raw);st=Object.assign(st,p);
-    if(old&&!localStorage.getItem('taplab_v4')){st.space.b=p.b||0;st.space.xp=p.xp||0;st.space.lv=p.lv||{};}
     st.space=Object.assign(mkWorld(),st.space);st.cookie=Object.assign(mkWorld(),st.cookie);
   }
 }catch(e){}
-function save(){try{localStorage.setItem('taplab_v4',JSON.stringify(st));}catch(e){}}
+function save(){try{localStorage.setItem('taplab_v5_wipe',JSON.stringify(st));}catch(e){}}
 function checkTimers(){
   const td=todayStr(),tm=monthStr();
   if(st.dd!==td){st.dd=td;st.dp={d_clk:0,d_upg:0,d_cmt:0,d_mas:0};st.dc=new Array();}
@@ -393,33 +395,6 @@ function checkRankReset(){
     const eb=document.getElementById('evb');
     eb.textContent='🎉 Новый уровень: '+r.n+'! Ветви сброшены — качай заново!';
     eb.classList.remove('hide');if(et<6)et=6;
-  }
-}
-function renderTree(){
-  const tc=document.getElementById('tree-co');tc.innerHTML='';
-  document.getElementById('hub-ic').textContent=curW().hub;
-  const meta=new Array(new Array('en','⚡ Энергия'),new Array('cl','👆 Клик'),new Array('ps','⚙️ Авто'),new Array('lk','🍀 Удача'));
-  const s=curS();
-  for(let m=0;m<meta.length;m++){
-    const pair=idx(meta,m),br=idx(pair,0),title=idx(pair,1),items=curW().tree[br];
-    const col=document.createElement('div');col.className='b-col';
-    col.innerHTML='<div class="b-hd">'+title+'</div>';
-    for(let i=0;i<items.length;i++){
-      const u=idx(items,i),lv=s.lv[u.id]||0;
-      const prevLv=i===0?REQ_LV:(s.lv[idx(items,i-1).id]||0);
-      const un=prevLv>=REQ_LV,mx=lv>=MAX_LV;
-      if(i>0){const stEl=document.createElement('div');stEl.className='stem'+(un?'':' lk');col.appendChild(stEl);}
-      const cost=Math.floor(u.c*Math.pow(1.6,lv));
-      const nd=document.createElement('div');nd.className='node'+(mx?' mx':(!un?' lk':''));
-      if(!un){
-        nd.innerHTML='<div class="n-ic">🔒</div><div class="n-nm">Закрыто</div><div class="n-lv">Нужен 15 ур.</div><div class="n-pr no">🔒</div>';
-      }else{
-        nd.innerHTML='<div class="n-ic">'+u.i+'</div><div class="n-nm">'+u.n+'</div><div class="n-lv">'+lv+'/'+MAX_LV+'</div><div class="n-pr'+(mx||s.b<cost?' no':'')+'">'+(mx?'МАКС':fmt(cost))+'</div>';
-        nd.onclick=function(){if(!mx&&s.b>=cost){s.b-=cost;s.lv[u.id]=lv+1;st.dp.d_upg++;if(br==='en')s.en=Math.min(men(),s.en+u.v);playSnd('buy');save();ui();}};
-      }
-      col.appendChild(nd);
-    }
-    tc.appendChild(col);
   }
 }
   function renderTree(){
@@ -482,8 +457,9 @@ function renderQuests(){
   addQSec(ql,'📅 Ежедневные задания',DAILY_POOL,st.dc);
   addQSec(ql,'🗓️ Ежемесячные задания',MONTHLY_POOL,st.mc);
   addQSec(ql,'🏆 Главные квесты',QST,st.cq);
-  }
-  const RID=new Array(
+}
+  const AdCtrl=window.Adsgram?window.Adsgram.init({blockId:'62977'}):null;
+const RID=new Array(
   {q:'Самая массивная чёрная дыра?',a:new Array('ton 618','ton618','тон 618','тон618')},
   {q:'Ближайшая к Земле звезда?',a:new Array('солнце','sun')}
 );
@@ -508,12 +484,12 @@ function ui(){
   const pend=Math.floor((st.space.rlv+st.cookie.rlv-2)/3);
   document.getElementById('b-pr').textContent='Коллапс (+'+pend+' 💎)';
   document.getElementById('b-spin').textContent=st.fspin!==todayStr()?'Крутить БЕСПЛАТНО':'Крутить за 3 💎';
+  document.getElementById('b-ad').textContent='🎬 +10K ⚡';
   document.getElementById('b-ev').textContent=ecd>0?'❄️ '+ecd+'с':'❄️ Зима (x2)';
   document.getElementById('rq').textContent=idx(RID,st.ri%RID.length).q;
   renderTree();renderQuests();
 }
-
-document.getElementById('tap').onclick=function(e){
+  document.getElementById('tap').onclick=function(e){
   const s=curS();if(s.en<1)return;
   s.en-=1;st.clk++;st.dp.d_clk++;st.mp.m_clk++;
   let v=ckp();const isCrit=Math.random()*100<critCh();if(isCrit)v*=3;
@@ -540,8 +516,21 @@ document.querySelectorAll('.nb').forEach(function(b){
   };
 });
 
-document.getElementById('b-ad').onclick=function(){curS().en=men();playSnd('lvl');save();ui();};
-document.getElementById('b-ev').onclick=function(){
+document.getElementById('b-ad').onclick=function(){
+  if(!AdCtrl){curS().en+=10000;playSnd('lvl');save();ui();return;}
+  setPaused(true);
+  AdCtrl.show().then(function(){
+    setPaused(false);
+    curS().en+=10000;
+    playSnd('lvl');save();ui();
+  }).catch(function(err){
+    setPaused(false);
+    const eb=document.getElementById('evb');
+    eb.textContent='⚠️ Реклама пока недоступна, попробуйте позже';
+    eb.classList.remove('hide');if(et<4)et=4;
+  });
+};
+  document.getElementById('b-ev').onclick=function(){
   if(ecd>0)return;em=2;et=20;ecd=60;
   document.getElementById('snow-box').classList.remove('hide');
   const eb=document.getElementById('evb');eb.textContent='❄️ Зимний ивент x2 (20с)';eb.classList.remove('hide');
