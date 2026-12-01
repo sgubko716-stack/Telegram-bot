@@ -28,7 +28,7 @@ body.ny-mode .top{background:rgba(12,48,36,.9);border-color:#2ecc71}
 body.cookie-world .w-btn.act{background:linear-gradient(90deg,#d35400,#f39c12)}
 .badge{background:rgba(0,176,255,.22);color:#4fc3f7;padding:3px 7px;border-radius:8px;font-size:11px;font-weight:800}
 .h-btn{background:rgba(255,255,255,.14);border:none;color:#fff;border-radius:8px;padding:4px 7px;font-size:12px;cursor:pointer}
-  .bar{width:100%;height:6px;background:rgba(255,255,255,.12);border-radius:4px;margin-top:6px;overflow:hidden}
+.bar{width:100%;height:6px;background:rgba(255,255,255,.12);border-radius:4px;margin-top:6px;overflow:hidden}
 .fill{height:100%;width:0%;background:linear-gradient(90deg,#00e5ff,#7c4dff);transition:width .2s}
 .bal{text-align:center;font-size:25px;font-weight:900;margin-top:4px}
 .sub{text-align:center;font-size:11px;color:#9aa8c7}
@@ -73,7 +73,7 @@ body.ny-mode .glow{background:radial-gradient(circle,rgba(46,204,113,.45),transp
 .b2 .node.max{background:linear-gradient(180deg,rgba(251,191,36,.28),rgba(18,28,54,.95));border-color:#fbbf24}
 .b3 .node.max{background:linear-gradient(180deg,rgba(192,132,252,.28),rgba(18,28,54,.95));border-color:#c084fc}
 .node b{display:block;font-size:10px;color:#fff;margin-top:2px}
-  .box{background:rgba(18,28,54,.92);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px;margin-bottom:8px}
+.box{background:rgba(18,28,54,.92);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px;margin-bottom:8px}
 .sec-t{font-size:11px;font-weight:800;color:#9aa8c7;text-transform:uppercase;margin-bottom:6px}
 .r-in{display:flex;gap:6px;margin-top:6px}
 .r-in input{flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:#fff;font-size:12px;outline:none}
@@ -149,6 +149,7 @@ body.ny-mode .glow{background:radial-gradient(circle,rgba(46,204,113,.45),transp
     <div class="branches-4" id="tree-co"></div>
   </div>
 </div>
+
 <div class="tab" id="t-sec" style="overflow-y:auto">
   <div class="box">
     <div style="font-weight:800;color:#4fc3f7;font-size:13px">🌀 Перерождение (Коллапс)</div>
@@ -219,7 +220,7 @@ const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
 const CHANNEL_USERNAME = 'TapLab52_Bot';
-const SAVE_KEY = 'taplab_hardcore_v8';
+const SAVE_KEY = 'taplab_hardcore_v9';
 
 const RANKS = [
   ['🧪','Пробирка'],['🔬','Микроскоп'],['⚛️','Атом'],['🔋','Ячейка'],['⚡','Плазма'],
@@ -240,7 +241,8 @@ const TG_GIFTS = [
   { id:'rocket', ic:'🚀', n:'Ракета', st:'50 ⭐', gift:true, rare:true, hrs:48, w:1.5 },
   { id:'ring', ic:'💍', n:'Кольцо', st:'100 ⭐', gift:true, rare:true, hrs:48, w:1 }
 ];
-  const RID = [
+
+const RID = [
   { q:'Граница вокруг чёрной дыры, откуда не вырывается даже свет?', a:['горизонт событий','event horizon'] },
   { q:'Какой химический элемент назван в честь Солнца?', a:['гелий','helium'] },
   { q:'Ближайшая к Земле экзопланета?', a:['проксима центавра b','проксима b','proxima centauri b'] },
@@ -353,7 +355,9 @@ function getStats() {
   const s = curS();
   let tap = 1, auto = 0, maxE = 500, regen = 2, crit = 4;
   Object.keys(s.up).forEach(k => {
-    const [b, lvl] = k.split('_').map(Number);
+    const parts = k.split('_').map(Number);
+    const b = parts.at(0);
+    const lvl = parts.at(1);
     if (b === 0) tap += lvl * 2;
     if (b === 1) auto += lvl * 3;
     if (b === 2) maxE += lvl * 100;
@@ -404,22 +408,23 @@ function getPendingCr() {
   if (sumRlv < 10) return 0;
   return Math.floor((sumRlv - 8) * 5);
 }
-  function ui() {
+
+function ui() {
   checkTimers();
   const s = curS();
   const g = getStats();
   if (s.en > g.maxE) s.en = g.maxE;
 
   s.rlv = Math.min(30, Math.max(1, Math.floor(Math.log10(Math.max(100, s.xp / 7)) * 2.75)));
-  const r = RANKS[s.rlv - 1];
+  const r = RANKS.at(s.rlv - 1);
 
   document.body.className = nyEt > 0 ? 'ny-mode' : (st.w === 'cookie' ? 'cookie-world' : '');
   document.getElementById('w-space').classList.toggle('act', st.w === 'space');
   document.getElementById('w-cookie').classList.toggle('act', st.w === 'cookie');
 
-  document.getElementById('rk').textContent = `${r[0]} Ур. ${s.rlv}/30: ${r[1]}`;
-  document.getElementById('obj').textContent = nyEt > 0 ? '🎄' : (st.w === 'cookie' ? '🍪' : r[0]);
-  document.getElementById('hub-ic').textContent = nyEt > 0 ? '🎄 Новогоднее ядро' : (st.w === 'cookie' ? '🍪' : r[0]);
+  document.getElementById('rk').textContent = `${r.at(0)} Ур. ${s.rlv}/30: ${r.at(1)}`;
+  document.getElementById('obj').textContent = nyEt > 0 ? '🎄' : (st.w === 'cookie' ? '🍪' : r.at(0));
+  document.getElementById('hub-ic').textContent = nyEt > 0 ? '🎄 Новогоднее ядро' : (st.w === 'cookie' ? '🍪' : r.at(0));
   document.getElementById('cr').textContent = st.cr;
   document.getElementById('bal').textContent = fmt(s.b);
   document.getElementById('rdesc').textContent = `${st.w === 'space' ? 'Космос' : 'Печеньки'} • +${fmt(g.tap)}/тап • ${fmt(g.auto)}/сек • Крит ${g.crit.toFixed(0)}%`;
@@ -440,7 +445,7 @@ function getPendingCr() {
   document.getElementById('b-ny').textContent = nyEt > 0 ? `🎄 Ивент: ${nyEt}с` : (nyCd > 0 ? `🎄 Ждите ${nyCd}с` : '🎄 Новый Год x3');
 
   document.getElementById('r-cnt').textContent = `${(st.ri % RID.length) + 1}/${RID.length}`;
-  document.getElementById('rq').textContent = RID[st.ri % RID.length].q;
+  document.getElementById('rq').textContent = RID.at(st.ri % RID.length).q;
 
   const now = Date.now();
   document.getElementById('d-tm').textContent = `Сброс: ${Math.max(1, Math.ceil((st.dReset - now) / 3600000))}ч`;
@@ -449,9 +454,8 @@ function getPendingCr() {
   renderTree();
   renderGifts();
   renderQuests();
-}
-
-const B_NAMES = ['⚡ Сила', '🤖 Авто', '🔋 Запас', '🎯 Крит'];
+  }
+  const B_NAMES = ['⚡ Сила', '🤖 Авто', '🔋 Запас', '🎯 Крит'];
 function renderTree() {
   const s = curS();
   const co = document.getElementById('tree-co');
@@ -459,7 +463,7 @@ function renderTree() {
   for (let b = 0; b < 4; b++) {
     const col = document.createElement('div');
     col.className = `b-col b${b}`;
-    col.innerHTML = `<div class="b-hd">${B_NAMES[b]}</div>`;
+    col.innerHTML = `<div class="b-hd">${B_NAMES.at(b)}</div>`;
     for (let lvl = 1; lvl <= 10; lvl++) {
       const k = `${b}_${lvl}`;
       const pk = `${b}_${lvl - 1}`;
@@ -483,15 +487,16 @@ function renderTree() {
     }
     co.appendChild(col);
   }
-  }
-  function pickGift() {
+}
+
+function pickGift() {
   const sum = TG_GIFTS.reduce((a, b) => a + b.w, 0);
   let rnd = Math.random() * sum;
   for (let i = 0; i < TG_GIFTS.length; i++) {
-    if (rnd < TG_GIFTS[i].w) return TG_GIFTS[i];
-    rnd -= TG_GIFTS[i].w;
+    if (rnd < TG_GIFTS.at(i).w) return TG_GIFTS.at(i);
+    rnd -= TG_GIFTS.at(i).w;
   }
-  return TG_GIFTS[0];
+  return TG_GIFTS.at(0);
 }
 
 function fillDuckTrack(winGift) {
@@ -500,14 +505,14 @@ function fillDuckTrack(winGift) {
   tr.style.transform = 'translateX(0px)';
   tr.innerHTML = '';
   for (let i = 0; i < 36; i++) {
-    const g = i === 30 ? winGift : TG_GIFTS[Math.floor(Math.random() * TG_GIFTS.length)];
+    const g = i === 30 ? winGift : TG_GIFTS.at(Math.floor(Math.random() * TG_GIFTS.length));
     const c = document.createElement('div');
     c.className = 'duck-card' + (g.rare ? ' rare' : '');
     c.innerHTML = `${g.ic}<span>${g.n}</span>`;
     tr.appendChild(c);
   }
 }
-fillDuckTrack(TG_GIFTS[0]);
+fillDuckTrack(TG_GIFTS.at(0));
 
 document.getElementById('b-spin').onclick = () => {
   if (spinning) return;
@@ -589,7 +594,7 @@ function renderGifts() {
 window.startWithdraw = function(idx) {
   const u = document.getElementById('st-u').value.trim();
   if (!u) { alert('Сначала введи свой @username в поле выше!'); return; }
-  const item = st.inv[idx];
+  const item = st.inv.at(idx);
   if (!item || item.unlockAt) return;
   if (confirm(`Поставить ${item.ic} ${item.n} на вывод для ${u}?\nТаймер ожидания составит ${item.hrs} часов.`)) {
     item.user = u;
@@ -601,7 +606,7 @@ window.startWithdraw = function(idx) {
 };
 
 window.finishWithdraw = function(idx) {
-  const item = st.inv[idx];
+  const item = st.inv.at(idx);
   if (!item) return;
   alert(`🎉 Подарок ${item.ic} ${item.n} подтверждён к отправке на аккаунт ${item.user}!`);
   st.inv.splice(idx, 1);
@@ -609,7 +614,8 @@ window.finishWithdraw = function(idx) {
   save();
   ui();
 };
-  document.getElementById('b-pr').onclick = () => {
+
+document.getElementById('b-pr').onclick = () => {
   const pend = getPendingCr();
   if (pend <= 0) {
     alert(`Для Коллапса нужен минимум 10-й суммарный уровень рангов в мирах (сейчас: ${st.space.rlv + st.cookie.rlv}/10).`);
@@ -629,7 +635,7 @@ window.finishWithdraw = function(idx) {
 
 document.getElementById('rs').onclick = () => {
   const val = document.getElementById('ra').value.trim().toLowerCase();
-  const curR = RID[st.ri % RID.length];
+  const curR = RID.at(st.ri % RID.length);
   if (curR.a.includes(val)) {
     st.cr += 5;
     st.ri++;
@@ -677,8 +683,7 @@ window.claimQ = function(type, id) {
   save();
   ui();
 };
-
-document.getElementById('tap').addEventListener('pointerdown', e => {
+  document.getElementById('tap').addEventListener('pointerdown', e => {
   const s = curS();
   if (s.en < 1) return;
   const g = getStats();
@@ -729,10 +734,6 @@ function rewardAd() {
 }
 
 function openFallbackChannel() {
-  if (!CHANNEL_USERNAME || CHANNEL_USERNAME === 'ТВОЙ_КАНАЛ') {
-    alert('Ошибка: владелец не указал юзернейм канала в коде!');
-    return;
-  }
   waitSub = true;
   const link = 'https://t.me' + CHANNEL_USERNAME;
   if (tg && tg.openTelegramLink) {
@@ -743,10 +744,22 @@ function openFallbackChannel() {
 }
 
 document.getElementById('b-ad').onclick = () => {
-  if (!AdCtrl) { openFallbackChannel(); return; }
-  AdCtrl.show().then(() => rewardAd()).catch(() => openFallbackChannel());
+  if (!AdCtrl) {
+    openFallbackChannel();
+    return;
+  }
+  AdCtrl.show().then((result) => {
+    if (result && result.done) {
+      rewardAd();
+    } else {
+      alert('Реклама не была досмотрена до конца.');
+    }
+  }).catch(() => {
+    openFallbackChannel();
+  });
 };
-  (function initSnow() {
+
+(function initSnow() {
   const sb = document.getElementById('snow-box');
   for (let i = 0; i < 24; i++) {
     const f = document.createElement('div');
@@ -823,7 +836,7 @@ function ensureBgm() {
   if (bgmLoop) return;
   bgmLoop = setInterval(() => {
     if (st.bgmOn && !appHidden) {
-      playTone(NOTES[nIdx % NOTES.length], 1.4, true);
+      playTone(NOTES.at(nIdx % NOTES.length), 1.4, true);
       nIdx++;
     }
   }, 1800);
@@ -898,7 +911,7 @@ setInterval(() => {
       document.getElementById('snow-box').classList.add('hide');
     }
   } else if (--nextEvIn <= 0) {
-    const ev = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+    const ev = EVENTS.at(Math.floor(Math.random() * EVENTS.length));
     em = ev.m;
     et = ev.t;
     nextEvIn = 55 + Math.floor(Math.random() * 25);
