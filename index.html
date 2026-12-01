@@ -219,7 +219,7 @@ const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
 const CHANNEL_USERNAME = 'TapLab52_Bot';
-const SAVE_KEY = 'taplab_hardcore_v7';
+const SAVE_KEY = 'taplab_hardcore_v8';
 
 const RANKS = [
   ['🧪','Пробирка'],['🔬','Микроскоп'],['⚛️','Атом'],['🔋','Ячейка'],['⚡','Плазма'],
@@ -240,8 +240,7 @@ const TG_GIFTS = [
   { id:'rocket', ic:'🚀', n:'Ракета', st:'50 ⭐', gift:true, rare:true, hrs:48, w:1.5 },
   { id:'ring', ic:'💍', n:'Кольцо', st:'100 ⭐', gift:true, rare:true, hrs:48, w:1 }
 ];
-
-const RID = [
+  const RID = [
   { q:'Граница вокруг чёрной дыры, откуда не вырывается даже свет?', a:['горизонт событий','event horizon'] },
   { q:'Какой химический элемент назван в честь Солнца?', a:['гелий','helium'] },
   { q:'Ближайшая к Земле экзопланета?', a:['проксима центавра b','проксима b','proxima centauri b'] },
@@ -348,7 +347,7 @@ function save() {
 
 function curS() { return st[st.w]; }
 
-let em = 1, et = 0, ecd = 0, nyEt = 0, nyCd = 0, nextEvIn = 50, spinning = false, appHidden = false;
+let em = 1, et = 0, ecd = 0, nyEt = 0, nyCd = 0, nextEvIn = 50, spinning = false, appHidden = false, waitSub = false;
 
 function getStats() {
   const s = curS();
@@ -404,14 +403,13 @@ function getPendingCr() {
   const sumRlv = st.space.rlv + st.cookie.rlv;
   if (sumRlv < 10) return 0;
   return Math.floor((sumRlv - 8) * 5);
-        }
+}
   function ui() {
   checkTimers();
   const s = curS();
   const g = getStats();
   if (s.en > g.maxE) s.en = g.maxE;
 
-  // Хардкор-формула прогресса (в 7 раз сложнее)
   s.rlv = Math.min(30, Math.max(1, Math.floor(Math.log10(Math.max(100, s.xp / 7)) * 2.75)));
   const r = RANKS[s.rlv - 1];
 
@@ -419,9 +417,9 @@ function getPendingCr() {
   document.getElementById('w-space').classList.toggle('act', st.w === 'space');
   document.getElementById('w-cookie').classList.toggle('act', st.w === 'cookie');
 
-  document.getElementById('rk').textContent = `${r} Ур. ${s.rlv}/30: ${r}`;
-  document.getElementById('obj').textContent = nyEt > 0 ? '🎄' : (st.w === 'cookie' ? '🍪' : r);
-  document.getElementById('hub-ic').textContent = nyEt > 0 ? '🎄 Новогоднее ядро' : (st.w === 'cookie' ? '🍪' : '🌌');
+  document.getElementById('rk').textContent = `${r[0]} Ур. ${s.rlv}/30: ${r[1]}`;
+  document.getElementById('obj').textContent = nyEt > 0 ? '🎄' : (st.w === 'cookie' ? '🍪' : r[0]);
+  document.getElementById('hub-ic').textContent = nyEt > 0 ? '🎄 Новогоднее ядро' : (st.w === 'cookie' ? '🍪' : r[0]);
   document.getElementById('cr').textContent = st.cr;
   document.getElementById('bal').textContent = fmt(s.b);
   document.getElementById('rdesc').textContent = `${st.w === 'space' ? 'Космос' : 'Печеньки'} • +${fmt(g.tap)}/тап • ${fmt(g.auto)}/сек • Крит ${g.crit.toFixed(0)}%`;
@@ -467,7 +465,7 @@ function renderTree() {
       const pk = `${b}_${lvl - 1}`;
       const owned = !!s.up[k];
       const unlocked = lvl === 1 || !!s.up[pk];
-      const base = (st.w === 'space' ? 50 : 120) * 7; // Сложность x7
+      const base = (st.w === 'space' ? 50 : 120) * 7;
       const cost = Math.floor(base * Math.pow(2.45, lvl - 1) * (1 + b * 0.3));
 
       const btn = document.createElement('button');
@@ -485,16 +483,15 @@ function renderTree() {
     }
     co.appendChild(col);
   }
-}
-
-function pickGift() {
+  }
+  function pickGift() {
   const sum = TG_GIFTS.reduce((a, b) => a + b.w, 0);
   let rnd = Math.random() * sum;
   for (let i = 0; i < TG_GIFTS.length; i++) {
     if (rnd < TG_GIFTS[i].w) return TG_GIFTS[i];
     rnd -= TG_GIFTS[i].w;
   }
-  return TG_GIFTS;
+  return TG_GIFTS[0];
 }
 
 function fillDuckTrack(winGift) {
@@ -510,7 +507,7 @@ function fillDuckTrack(winGift) {
     tr.appendChild(c);
   }
 }
-fillDuckTrack(TG_GIFTS);
+fillDuckTrack(TG_GIFTS[0]);
 
 document.getElementById('b-spin').onclick = () => {
   if (spinning) return;
@@ -560,7 +557,8 @@ document.getElementById('b-spin').onclick = () => {
     ui();
   }, 3550);
 };
-  function renderGifts() {
+
+function renderGifts() {
   const box = document.getElementById('gift-inv');
   if (!st.inv.length) {
     box.innerHTML = '<div class="sub">Инвентарь пуст</div>';
@@ -611,8 +609,7 @@ window.finishWithdraw = function(idx) {
   save();
   ui();
 };
-
-document.getElementById('b-pr').onclick = () => {
+  document.getElementById('b-pr').onclick = () => {
   const pend = getPendingCr();
   if (pend <= 0) {
     alert(`Для Коллапса нужен минимум 10-й суммарный уровень рангов в мирах (сейчас: ${st.space.rlv + st.cookie.rlv}/10).`);
@@ -680,7 +677,8 @@ window.claimQ = function(type, id) {
   save();
   ui();
 };
-  document.getElementById('tap').addEventListener('pointerdown', e => {
+
+document.getElementById('tap').addEventListener('pointerdown', e => {
   const s = curS();
   if (s.en < 1) return;
   const g = getStats();
@@ -731,21 +729,24 @@ function rewardAd() {
 }
 
 function openFallbackChannel() {
+  if (!CHANNEL_USERNAME || CHANNEL_USERNAME === 'ТВОЙ_КАНАЛ') {
+    alert('Ошибка: владелец не указал юзернейм канала в коде!');
+    return;
+  }
+  waitSub = true;
   const link = 'https://t.me' + CHANNEL_USERNAME;
   if (tg && tg.openTelegramLink) {
     tg.openTelegramLink(link);
   } else {
-    window.location.href = 'tg://resolve?domain=' + CHANNEL_USERNAME;
+    window.open(link, '_blank');
   }
-  setTimeout(rewardAd, 4000);
 }
 
 document.getElementById('b-ad').onclick = () => {
   if (!AdCtrl) { openFallbackChannel(); return; }
   AdCtrl.show().then(() => rewardAd()).catch(() => openFallbackChannel());
 };
-
-(function initSnow() {
+  (function initSnow() {
   const sb = document.getElementById('snow-box');
   for (let i = 0; i < 24; i++) {
     const f = document.createElement('div');
@@ -790,7 +791,8 @@ cm.onclick = () => {
   playSnd('lvl');
   ui();
 };
-  let actx = null, bgmLoop = null, nIdx = 0;
+
+let actx = null, bgmLoop = null, nIdx = 0;
 const NOTES = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 293.66, 349.23];
 
 function playTone(freq, dur, isBgm) {
@@ -854,9 +856,15 @@ document.getElementById('cls-snd').onclick = () => smod.classList.add('hide');
 
 document.addEventListener('visibilitychange', () => {
   appHidden = document.hidden;
-  if (appHidden && actx && actx.state === 'running') actx.suspend();
+  if (appHidden && actx && actx.state === 'running') {
+    actx.suspend();
+  } else if (!appHidden && waitSub) {
+    waitSub = false;
+    rewardAd();
+  }
 });
-  const EVENTS = [
+
+const EVENTS = [
   { n: '☄️ Метеоритный дождь (доход x2)', m: 2, t: 15 },
   { n: '⚡ Квантовый скачок (доход x2.5)', m: 2.5, t: 12 }
 ];
