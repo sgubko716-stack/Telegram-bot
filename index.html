@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>TapLab: TON 618</title>
 <script src="https://telegram.org"></script>
-<script src="https://adsgram.ai"></script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;margin:0;padding:0;font-family:system-ui,sans-serif}
 html,body{height:100%;width:100%;overflow:hidden;background:#040711;color:#fff}
@@ -193,9 +192,9 @@ body.cw .wb.act{background:#d97706}
 </div>
 
 <div id="smod" class="mod hide"><div class="mbx"><h3 style="color:#38bdf8;margin-bottom:8px">🎛️ Настройки звука</h3><div class="sr"><button class="btn" id="btog" style="width:100%;background:#334155">▶️ Включить музыку</button></div><div class="sr"><label class="row"><span>🎶 Музыка</span><span id="bvt">50%</span></label><input type="range" id="bvol" min="0" max="100" value="50"></div><div class="sr"><label class="row"><span>🔊 Звуки</span><span id="svt">100%</span></label><input type="range" id="svol" min="0" max="100" value="100"></div><button class="btn" id="cs" style="width:100%">Закрыть</button></div></div>
-<div id="hmod" class="mod hide"><div class="mbx"><h3 style="color:#38bdf8;margin-bottom:6px">🚀 TapLab: TON 618 (Hardcore)</h3><p style="margin-bottom:6px">• <b>10 000 видов прокачки:</b> 5 ветвей по 2 000 узлов, каждый узел качается до 20 уровня (кнопка MAX ⚡).</p><p style="margin-bottom:6px">• <b>Промокоды:</b> вводи секретные коды из нашего Telegram-канала во вкладке «Квесты» и получай бонусные алмазы.</p><p style="margin-bottom:8px">• <b>Реальный Топ:</b> никаких ботов — в рейтинге отображаются только настоящие игроки из базы Firebase.</p><button class="btn" id="ch" style="width:100%">Понятно</button></div></div>
+<div id="hmod" class="mod hide"><div class="mbx"><h3 style="color:#38bdf8;margin-bottom:6px">🚀 TapLab: TON 618 (Hardcore)</h3><p style="margin-bottom:6px">• <b>10 000 видов прокачки:</b> 5 ветвей по 2 000 узлов, каждый узел качается до 20 уровня (кнопка MAX ⚡).</p><p style="margin-bottom:6px">• <b>Промокоды:</b> вводи секретные коды из нашего Telegram-канала во вкладке «Квесты» и получай бонусные алмазы.</p><p style="margin-bottom:8px">• <b>Реальный Топ:</b> никаких ботов — в рейтинге отображаются только настоящие игроки.</p><button class="btn" id="ch" style="width:100%">Понятно</button></div></div>
 <script>
-const tg=window.Telegram&&window.Telegram.WebApp;if(tg){tg.ready();tg.expand();}
+const tg=window.Telegram&&window.Telegram.WebApp;if(tg){try{tg.ready();tg.expand();}catch(e){}}
 const CH='TapLab52_Bot',SK='taplab_permanent_save',DB_URL='https://firebasedatabase.app',$=id=>document.getElementById(id);
 const NODES_PER_BRANCH=2000,NODE_MAX_LV=20;
 const BASE_PROMOS={'TAPLAB2026':50,'TON618':100,'BELARUS':75};
@@ -208,7 +207,7 @@ const mkW=()=>({b:0,xp:0,rlv:1,en:50,up:{}});
 const cleanNum=(v,def=0)=>typeof v==='number'&&Number.isFinite(v)&&v>=0?v:def;
 function cleanW(w){const o=Object.assign(mkW(),w||{});o.b=cleanNum(o.b,0);o.xp=cleanNum(o.xp,0);o.rlv=Math.max(1,Math.min(30,Math.floor(cleanNum(o.rlv,1))));o.en=cleanNum(o.en,50);if(typeof o.up!=='object'||!o.up)o.up={};Object.keys(o.up).forEach(k=>{o.up[k]=Math.min(NODE_MAX_LV,Math.floor(cleanNum(o.up[k],0)));});return o;}
 let st={uid:'',w:'space',cr:0,prs:0,ri:0,inv:[],usedPromos:[],dReset:Date.now()+864e5,mReset:Date.now()+2592e6,dp:{clk:0,mas:0,rid:0},mp:{clk:0,mas:0,prs:0},dClaimed:[],mClaimed:[],space:mkW(),cookie:mkW(),sfxVol:100,bgmVol:50,tSec:0,vCnt:0,logs:[]};
-try{const keys=[SK,'taplab_hardcore_v14','taplab_hardcore_v13','taplab_hardcore_v12'];let raw=null;for(const k of keys){raw=localStorage.getItem(k);if(raw)break;}if(raw){const p=JSON.parse(raw);st=Object.assign(st,p);st.cr=cleanNum(p.cr,0);st.prs=cleanNum(p.prs,0);st.ri=cleanNum(p.ri,0);st.tSec=cleanNum(p.tSec,0);st.vCnt=cleanNum(p.vCnt,0);st.space=cleanW(p.space);st.cookie=cleanW(p.cookie);if(!Array.isArray(st.inv))st.inv=[];if(!Array.isArray(st.usedPromos))st.usedPromos=[];if(!Array.isArray(st.dClaimed))st.dClaimed=[];if(!Array.isArray(st.mClaimed))st.mClaimed=[];if(!Array.isArray(st.logs))st.logs=[];}}catch(e){}
+try{let best=null,bestScore=-1;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.includes('taplab'))continue;try{const p=JSON.parse(localStorage.getItem(k));if(p&&typeof p==='object'&&(p.space||p.cookie)){const sc=(cleanNum(p.space&&p.space.xp,0))+(cleanNum(p.cookie&&p.cookie.xp,0))+(cleanNum(p.cr,0)*1000)+(cleanNum(p.prs,0)*1e6);if(sc>=bestScore){bestScore=sc;best=p;}}}catch(e){}}if(best){st=Object.assign(st,best);st.cr=cleanNum(best.cr,0);st.prs=cleanNum(best.prs,0);st.ri=cleanNum(best.ri,0);st.tSec=cleanNum(best.tSec,0);st.vCnt=cleanNum(best.vCnt,0);st.space=cleanW(best.space);st.cookie=cleanW(best.cookie);if(!Array.isArray(st.inv))st.inv=[];if(!Array.isArray(st.usedPromos))st.usedPromos=[];if(!Array.isArray(st.dClaimed))st.dClaimed=[];if(!Array.isArray(st.mClaimed))st.mClaimed=[];if(!Array.isArray(st.logs))st.logs=[];}}catch(e){}
 const tgUser=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
 if(!st.uid)st.uid=tgUser&&tgUser.id?'tg_'+tgUser.id:'u_'+Math.random().toString(36).slice(2,10);
 const getPlayerName=()=>($('stu')&&$('stu').value.trim())||(tgUser?(tgUser.username?'@'+tgUser.username:tgUser.first_name):'Игрок #'+st.uid.slice(-4));
@@ -250,9 +249,9 @@ $('tap').addEventListener('pointerdown',e=>{const s=cur(),g=stats();if(s.en<g.eC
 $('ws').onclick=()=>{st.w='space';save();ui();};$('wc').onclick=()=>{st.w='cookie';save();ui();};$('oh').onclick=()=>$('hmod').classList.remove('hide');$('ch').onclick=()=>$('hmod').classList.add('hide');$('os').onclick=()=>{$('bvol').value=st.bgmVol;$('bvt').textContent=st.bgmVol+'%';$('svol').value=st.sfxVol;$('svt').textContent=st.sfxVol+'%';$('smod').classList.remove('hide');};$('cs').onclick=()=>{save();$('smod').classList.add('hide');};$('bvol').oninput=e=>{st.bgmVol=+e.target.value;$('bvt').textContent=st.bgmVol+'%';};$('svol').oninput=e=>{st.sfxVol=+e.target.value;$('svt').textContent=st.sfxVol+'%';snd('tap');};
 $('ref-top').onclick=()=>syncCloud(true);
 document.querySelectorAll('.nb').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nb,.tab').forEach(x=>x.classList.remove('act'));b.classList.add('act');$(b.dataset.t).classList.add('act');if(b.dataset.t==='t6')syncCloud(true);});
-const Ad=window.Adsgram?window.Adsgram.init({blockId:'12345'}):null,rew=()=>{st.cr+=5;cur().en=stats().maxE;snd('lvl');save();ui();alert('💎 +5 💎 и энергия!');};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&wsub){wsub=0;rew();}});
-$('bad').onclick=()=>{if(Ad)Ad.show().then(rew).catch(()=>{wsub=1;window.open('https://t.me');});else{wsub=1;window.open('https://t.me');}};
+const Ad=window.Adsgram?window.Adsgram.init({blockId:'12345'}):null,rw=()=>{st.cr+=5;cur().en=stats().maxE;snd('lvl');save();ui();alert('💎 +5 💎 и полная энергия!');};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&wsub){wsub=0;rw();}});
+$('bad').onclick=()=>{if(Ad)Ad.show().then(rw).catch(()=>{wsub=1;const u='https://t.me window.open(u,'_blank');});else{wsub=1;const u='https://t.me window.open(u,'_blank');}};
 $('bev').onclick=()=>{if(et<=0&&ecd<=0){em=2;et=35;ecd=95;fx('☄️',16);snd('rank');ui();}};$('bny').onclick=()=>{if(nyt<=0&&nycd<=0){nyt=30;nycd=120;fx('❄️',22);snd('rank');ui();}};
 setInterval(()=>{tickCnt++;st.tSec++;curSession.sec++;const s=cur(),g=stats();if(g.auto>0){s.b+=g.auto;s.xp+=g.auto;st.dp.mas+=g.auto;st.mp.mas+=g.auto;}if(tickCnt%2===0){s.en=Math.min(g.maxE,s.en+g.reg);}if(et>0&&!--et)em=1;if(ecd>0)ecd--;if(nyt>0)nyt--;if(nycd>0)nycd--;if(!et&&!nyt)$('fx').innerHTML='';if(tickCnt%15===0)syncCloud(false);save();ui();},1000);
 syncCloud(true);save();ui();
