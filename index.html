@@ -194,8 +194,7 @@ body.cw .wb.act{background:#d97706}
 </div>
 
 <div id="smod" class="mod hide"><div class="mbx"><h3 style="color:#38bdf8;margin-bottom:8px">🎛️ Настройки звука</h3><div class="sr"><button class="btn" id="btog" style="width:100%;background:#334155">▶️ Включить музыку</button></div><div class="sr"><label class="row"><span>🎶 Музыка</span><span id="bvt">50%</span></label><input type="range" id="bvol" min="0" max="100" value="50"></div><div class="sr"><label class="row"><span>🔊 Звуки</span><span id="svt">100%</span></label><input type="range" id="svol" min="0" max="100" value="100"></div><button class="btn" id="cs" style="width:100%">Закрыть</button></div></div>
-<div id="hmod" class="mod hide"><div class="mbx"><h3 style="color:#38bdf8;margin-bottom:6px">🚀 TapLab: TON 618</h3><p style="margin-bottom:6px">• <b>10 000 видов прокачки:</b> 5 ветвей по 2 000 узлов (до 20 уровня каждый, кнопка MAX ⚡).</p><p style="margin-bottom:6px">• <b>Промокоды:</b> вводи коды из Telegram-канала во вкладке «Квесты».</p><p style="margin-bottom:8px">• <b>Хардкор-энергия:</b> расход 5 ед. за клик, реген раз в 2 сек. Весь прогресс сохраняется.</p><button class="btn" id="ch" style="width:100%">Понятно</button></div></div>
-
+<div id="hmod" class="mod hide"><div class="mbx"><h3 style="color:#38bdf8;margin-bottom:6px">🚀 TapLab: TON 618</h3><p style="margin-bottom:6px">• <b>10 000 видов прокачки:</b> 5 ветвей по 2 000 узлов (до 20 уровня каждый, кнопка MAX ⚡).</p><p style="margin-bottom:6px">• <b>Промокоды:</b> вводи коды из Telegram-канала во вкладке «Квесты».</p><p style="margin-bottom:8px">• <b>Хардкор-энергия:</b> расход 5 ед. за клик, реген по 1 ед. раз в 5 сек. Весь прогресс сохраняется.</p><button class="btn" id="ch" style="width:100%">Понятно</button></div></div>
 <script>
 window.onerror = function(msg, url, line) {
   var eb = document.getElementById('err-box');
@@ -216,6 +215,7 @@ const NODES_PER_BRANCH = 2000;
 const NODE_MAX_LV = 20;
 const BASE_PROMOS = { 'TAPLAB2026': 50, 'TON618': 100, 'BELARUS': 75 };
 const CLICK_ENERGY_COST = 5;
+const REGEN_INTERVAL_SEC = 5;
 
 const R = [
   ['🧪','Пробирка'],['🔬','Микроскоп'],['🛰️','Спутник'],['🚀','Ракета'],['🌙','Луна'],
@@ -396,15 +396,15 @@ const pendCr = () => Math.max(10, Math.floor((st.space.rlv + st.cookie.rlv) * 2.
 
 function stats() {
   const s = cur();
-  let tap = 1, maxEn = 50, reg = 1, mult = 1, crit = 0;
+  let tap = 1, maxEn = 50, regBonus = 0, mult = 1, crit = 0;
   Object.keys(s.up).forEach(k => {
     const lv = s.up[k] || 0;
     if (!lv) return;
     const [b, idx] = k.split('_').map(Number);
     const tier = idx + 1;
     if (b === 0) tap += lv * tier * 2;
-    else if (b === 1) maxEn += lv * 10;
-    else if (b === 2) reg += lv * 1;
+    else if (b === 1) maxEn += lv * 5;
+    else if (b === 2) regBonus += lv;
     else if (b === 3) crit = Math.min(60, crit + lv * 0.5);
     else if (b === 4) mult += lv * 0.15 * tier;
   });
@@ -412,7 +412,10 @@ function stats() {
   const evMult = nyt > 0 ? 3 : (et > 0 ? 2 : 1);
   return {
     tap: Math.max(1, Math.floor(tap * mult * prsMult * evMult)),
-    maxEn, reg, crit, prsBonus: st.prs * 25
+    maxEn,
+    reg: 1 + Math.floor(regBonus / 20),
+    crit,
+    prsBonus: st.prs * 25
   };
 }
   let ac = null, bon = false, bgmInt = null;
@@ -479,8 +482,8 @@ const fDur = sec => {
 
 const BI = [
   { ic: '⚡', n: 'Сила', e: i => `+${(i + 1) * 2} тап` },
-  { ic: '🔋', n: 'Запас', e: i => `+10 макс.⚡` },
-  { ic: '♻️', n: 'Реген', e: i => `+1 реген` },
+  { ic: '🔋', n: 'Запас', e: i => `+5 макс.⚡` },
+  { ic: '♻️', n: 'Реген', e: i => `+0.05 реген` },
   { ic: '🎯', n: 'Крит', e: i => `+0.5% x3` },
   { ic: '🌌', n: 'Множ.', e: i => `+${(i + 1) * 15}%` }
 ];
@@ -548,7 +551,7 @@ function rTop() {
   $('vis-list').innerHTML = st.logs.slice(0, 10).map(l =>
     `<div class="it"><span>${l.who} • ${l.at}</span><span>${fDur(l.sec)}</span></div>`
   ).join('');
-  }
+}
   function ui() {
   const now = Date.now();
   if (now > st.dReset) { st.dReset = now + 864e5; st.dp = { clk: 0, mas: 0, rid: 0 }; st.dClaimed = []; }
@@ -574,7 +577,7 @@ function rTop() {
   $('rd').textContent = `${st.w === 'space' ? 'Космос' : 'Печеньки'} • Коллапс: +${stt.prsBonus}% • +${stt.tap}/клик`;
 
   $('ecost').textContent = '-' + CLICK_ENERGY_COST;
-  $('en').textContent = `${Math.floor(s.en)} / ${stt.maxEn}`;
+  $('en').textContent = `${Math.floor(s.en)} / ${stt.maxEn} (+${stt.reg}/${REGEN_INTERVAL_SEC}с)`;
   $('enf').style.width = Math.min(100, (s.en / stt.maxEn) * 100) + '%';
 
   $('bev').textContent = et > 0 ? `❄️ Шторм (${et}с)` : (ecd > 0 ? `❄️ КД ${ecd}с` : '❄️ Шторм x2');
@@ -750,7 +753,7 @@ setInterval(() => {
   tickCnt++; st.tSec++; curSession.sec++;
   if (et > 0) et--; else if (ecd > 0) ecd--;
   if (nyt > 0) nyt--; else if (nycd > 0) nycd--;
-  if (tickCnt % 2 === 0) {
+  if (tickCnt % REGEN_INTERVAL_SEC === 0) {
     ['space', 'cookie'].forEach(k => {
       const prev = st.w; st.w = k;
       const stt = stats();
