@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>TapLab: TON 618 (Hardcore x15)</title>
 <script src="https://telegram.org"></script>
+<script src="https://adsgram.ai"></script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;margin:0;padding:0;font-family:system-ui,sans-serif;touch-action:manipulation}
 html,body{height:100%;width:100%;overflow:hidden;background:#040711;color:#fff}
@@ -197,7 +198,7 @@ const USER_KEY_ID = tgUser && tgUser.id ? 'tg_' + tgUser.id : 'guest';
 const WIPE_VER = 'v17_hardcore';
 const SK = 'taplab_save_' + WIPE_VER + '_' + USER_KEY_ID;
 const DB_URL = '';
-const ADSGRAM_BLOCK_ID = '';
+const ADSGRAM_BLOCK_ID = '63299';
 const $ = id => document.getElementById(id);
 
 const DIFF_MULT = 15;
@@ -412,7 +413,7 @@ function stats() {
     crit,
     prsBonus: st.prs * 25
   };
-}
+  }
   let ac = null, bon = false, bgmInt = null;
 function ea() { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); }
 function snd(t) {
@@ -546,7 +547,7 @@ function rTop() {
   $('vis-list').innerHTML = st.logs.slice(0, 10).map(l =>
     `<div class="it"><span>${l.who} • ${l.at}</span><span>${fDur(l.sec)}</span></div>`
   ).join('');
-}
+  }
   function ui() {
   const now = Date.now();
   if (now > st.dReset) { st.dReset = now + 864e5; st.dp = { clk: 0, mas: 0, rid: 0 }; st.dClaimed = []; }
@@ -725,16 +726,24 @@ document.querySelectorAll('.nb').forEach(b => b.onclick = () => {
   b.classList.add('act'); $(b.dataset.t).classList.add('act');
 });
 
+let AdController = null;
+if (ADSGRAM_BLOCK_ID && window.Adsgram) {
+  try { AdController = window.Adsgram.init({ blockId: String(ADSGRAM_BLOCK_ID) }); } catch (e) {}
+}
+
 $('bad').onclick = () => {
-  if (ADSGRAM_BLOCK_ID && window.Adsgram) {
-    try {
-      window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID }).show().then(() => {
-        st.cr += 5; snd('up'); save(); ui();
-      }).catch(() => {});
-      return;
-    } catch (e) {}
+  if (!AdController) {
+    alert('Рекламный модуль загружается, попробуйте через пару секунд.');
+    return;
   }
-  st.cr += 5; snd('up'); save(); ui();
+  AdController.show().then(() => {
+    st.cr += 5;
+    snd('up');
+    save();
+    ui();
+  }).catch(() => {
+    alert('Реклама сейчас недоступна в вашем регионе или закрыта раньше времени.');
+  });
 };
 
 $('bev').onclick = () => { if (et <= 0 && ecd <= 0) { et = 20; ecd = 60; snd('up'); ui(); } };
