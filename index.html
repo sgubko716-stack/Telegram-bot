@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>TapLab: TON 618 (Hardcore x15)</title>
 <script src="https://telegram.org"></script>
-<script src="https://adsgram.ai"></script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;margin:0;padding:0;font-family:system-ui,sans-serif;touch-action:manipulation}
 html,body{height:100%;width:100%;overflow:hidden;background:#040711;color:#fff}
@@ -22,12 +21,12 @@ body.ny .bg{background:radial-gradient(circle at 50% 25%,#062c22,#020d0a)}
 .br{display:flex;gap:5px;margin-top:5px}
 .bdg{background:rgba(56,189,248,.2);color:#7dd3fc;padding:2px 7px;border-radius:7px;font-size:11px}
 .hb{background:rgba(255,255,255,.14);border:none;color:#fff;padding:4px 8px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer}
-  .bar{width:100%;height:5px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;margin-top:5px}
+.bar{width:100%;height:5px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;margin-top:5px}
 .fil{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#a855f7);transition:width .2s}
 .ef{background:linear-gradient(90deg,#ef4444,#f97316)}
 .bal{text-align:center;font-size:22px;font-weight:900;margin-top:2px}
 .sub{text-align:center;font-size:11px;color:#94a3b8}
-.evb{position:relative;z-index:5;margin-top:4px;padding:3px;border-radius:7px;font-size:11px;font-weight:800;text-align:center;background:#0284c7;flex-shrink:0}
+  .evb{position:relative;z-index:5;margin-top:4px;padding:3px;border-radius:7px;font-size:11px;font-weight:800;text-align:center;background:#0284c7;flex-shrink:0}
 .evb.ny{background:#059669}
 .hide{display:none!important}
 .tab{position:relative;z-index:5;flex:1;min-height:0;display:none;flex-direction:column;overflow:hidden;margin-top:5px}
@@ -74,11 +73,9 @@ body.ny .bg{background:radial-gradient(circle at 50% 25%,#062c22,#020d0a)}
 .mbx{background:#0f172a;border:1px solid rgba(125,211,252,.25);border-radius:14px;padding:14px;max-width:330px;width:100%;font-size:12px}
 .sr{margin:9px 0}
 .sr input{width:100%}
-#err-box{position:fixed;top:0;left:0;right:0;background:#dc2626;color:#fff;font-size:11px;padding:6px;z-index:999;display:none}
 </style>
 </head>
 <body>
-<div id="err-box"></div>
 <div class="bg"></div>
 <div class="stars"></div>
 <div class="fx" id="fx"></div>
@@ -135,6 +132,7 @@ body.ny .bg{background:radial-gradient(circle at 50% 25%,#062c22,#020d0a)}
     <div class="ps" id="pl"></div>
   </div>
 </div>
+
 <div class="tab" id="t4" style="overflow-y:auto">
   <div class="bx">
     <div style="font-weight:800">🎒 Инвентарь подарков</div>
@@ -186,22 +184,20 @@ body.ny .bg{background:radial-gradient(circle at 50% 25%,#062c22,#020d0a)}
 </div>
 
 <div id="smod" class="mod hide"><div class="mbx"><h3 style="color:#38bdf8;margin-bottom:8px">🎛️ Настройки звука</h3><div class="sr"><button class="btn" id="btog" style="width:100%;background:#334155">▶️ Включить музыку</button></div><div class="sr"><label class="row"><span>🎶 Музыка</span><span id="bvt">50%</span></label><input type="range" id="bvol" min="0" max="100" value="50"></div><div class="sr"><label class="row"><span>🔊 Звуки</span><span id="svt">100%</span></label><input type="range" id="svol" min="0" max="100" value="100"></div><button class="btn" id="cs" style="width:100%">Закрыть</button></div></div>
-<div id="hmod" class="mod hide"><div class="mbx"><h3 style="color:#38bdf8;margin-bottom:6px">🚀 TapLab: HARDCORE x15</h3><p style="margin-bottom:6px">• <b>Сложность x15:</b> все цены и требования опыта увеличены в 15 раз.</p><p style="margin-bottom:6px">• <b>Только Космос:</b> единый космический мир с 30 уровнями эволюции.</p><p style="margin-bottom:8px">• <b>Хардкор-энергия:</b> расход 5 ед. за клик, реген по 1 ед. раз в 5 сек.</p><button class="btn" id="ch" style="width:100%">Понятно</button></div></div>
+<div id="hmod" class="mod hide"><div class="mbx"><h3 style="color:#38bdf8;margin-bottom:6px">🚀 TapLab: HARDCORE x15</h3><p style="margin-bottom:6px">• <b>Сложность x15:</b> все цены и требования опыта увеличены в 15 раз.</p><p style="margin-bottom:6px">• <b>Только Космос:</b> единый космический мир с 30 уровнями эволюции.</p><p style="margin-bottom:8px">• <b>Хардкор-энергия:</b> расход 5 ед. за клик, реген по 1 ед. раз в 3 сек.</p><button class="btn" id="ch" style="width:100%">Понятно</button></div></div>
 <script>
-window.onerror = function(msg, url, line) {
-  var eb = document.getElementById('err-box');
-  if (eb) { eb.style.display = 'block'; eb.textContent = 'Ошибка (стр. ' + line + '): ' + msg; }
-};
-
 const tg = window.Telegram && window.Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
+if (tg) {
+  try { tg.ready(); tg.expand(); } catch (e) {}
+}
 
 const CH = 'TapLab52_Bot';
 const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
 const USER_KEY_ID = tgUser && tgUser.id ? 'tg_' + tgUser.id : 'guest';
-const WIPE_VER = 'v16_hardcore';
+const WIPE_VER = 'v17_hardcore';
 const SK = 'taplab_save_' + WIPE_VER + '_' + USER_KEY_ID;
 const DB_URL = '';
+const ADSGRAM_BLOCK_ID = '';
 const $ = id => document.getElementById(id);
 
 const DIFF_MULT = 15;
@@ -209,7 +205,7 @@ const NODES_PER_BRANCH = 2000;
 const NODE_MAX_LV = 20;
 const BASE_PROMOS = { 'TAPLAB2026': 50, 'TON618': 100, 'BELARUS': 75 };
 const CLICK_ENERGY_COST = 5;
-const REGEN_INTERVAL_SEC = 5;
+const REGEN_INTERVAL_SEC = 3;
 
 const R = [
   ['🧪','Пробирка'],['🔬','Микроскоп'],['🛰️','Спутник'],['🚀','Ракета'],['🌙','Луна'],
@@ -281,7 +277,6 @@ let st = {
   sfxVol: 100, bgmVol: 50, tSec: 0, vCnt: 0, logs: [], savedUser: ''
 };
 
-// Очистка старых ключей для полного сброса у всех
 try {
   Object.keys(localStorage).forEach(k => {
     if (k.startsWith('taplab_') && k !== SK) localStorage.removeItem(k);
@@ -319,12 +314,14 @@ try {
 } catch (e) {}
 
 if (tg && tg.CloudStorage) {
-  tg.CloudStorage.getItem(SK, (err, val) => {
-    if (!err && val && mergeLoadedState(val)) {
-      if ($('stu') && st.savedUser) $('stu').value = st.savedUser;
-      ui();
-    }
-  });
+  try {
+    tg.CloudStorage.getItem(SK, (err, val) => {
+      if (!err && val && mergeLoadedState(val)) {
+        if ($('stu') && st.savedUser) $('stu').value = st.savedUser;
+        ui();
+      }
+    });
+  } catch (e) {}
 }
 
 if (!st.uid) st.uid = tgUser && tgUser.id ? 'tg_' + tgUser.id : 'u_' + Math.random().toString(36).slice(2, 10);
@@ -411,11 +408,11 @@ function stats() {
   return {
     tap: Math.max(1, Math.floor(tap * mult * prsMult * evMult)),
     maxEn,
-    reg: 1 + Math.floor(regBonus / 20),
+    reg: 1 + Math.floor(regBonus / 10),
     crit,
     prsBonus: st.prs * 25
   };
-        }
+}
   let ac = null, bon = false, bgmInt = null;
 function ea() { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); }
 function snd(t) {
@@ -481,7 +478,7 @@ const fDur = sec => {
 const BI = [
   { ic: '⚡', n: 'Сила', e: i => `+${(i + 1) * 2} тап` },
   { ic: '🔋', n: 'Запас', e: i => `+5 макс.⚡` },
-  { ic: '♻️', n: 'Реген', e: i => `+0.05 реген` },
+  { ic: '♻️', n: 'Реген', e: i => `+0.1 реген` },
   { ic: '🎯', n: 'Крит', e: i => `+0.5% x3` },
   { ic: '🌌', n: 'Множ.', e: i => `+${(i + 1) * 15}%` }
 ];
@@ -549,7 +546,7 @@ function rTop() {
   $('vis-list').innerHTML = st.logs.slice(0, 10).map(l =>
     `<div class="it"><span>${l.who} • ${l.at}</span><span>${fDur(l.sec)}</span></div>`
   ).join('');
-  }
+}
   function ui() {
   const now = Date.now();
   if (now > st.dReset) { st.dReset = now + 864e5; st.dp = { clk: 0, mas: 0, rid: 0 }; st.dClaimed = []; }
@@ -728,13 +725,16 @@ document.querySelectorAll('.nb').forEach(b => b.onclick = () => {
   b.classList.add('act'); $(b.dataset.t).classList.add('act');
 });
 
-const Ad = window.Adsgram ? window.Adsgram.init({ blockId: 'int-1' }) : null;
 $('bad').onclick = () => {
-  if (Ad) {
-    Ad.show().then(() => { st.cr += 5; snd('up'); save(); ui(); }).catch(() => {});
-  } else {
-    st.cr += 5; snd('up'); save(); ui();
+  if (ADSGRAM_BLOCK_ID && window.Adsgram) {
+    try {
+      window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID }).show().then(() => {
+        st.cr += 5; snd('up'); save(); ui();
+      }).catch(() => {});
+      return;
+    } catch (e) {}
   }
+  st.cr += 5; snd('up'); save(); ui();
 };
 
 $('bev').onclick = () => { if (et <= 0 && ecd <= 0) { et = 20; ecd = 60; snd('up'); ui(); } };
