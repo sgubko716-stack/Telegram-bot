@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>TapLab: TON 618</title>
+<title>TapLab: TON 618 (Hardcore x15)</title>
 <script src="https://telegram.org"></script>
 <script src="https://adsgram.ai"></script>
 <style>
@@ -11,7 +11,6 @@
 html,body{height:100%;width:100%;overflow:hidden;background:#040711;color:#fff}
 body{padding:6px 8px 60px;display:flex;flex-direction:column;position:relative}
 .bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle at 30% 25%,#162447,#03050c)}
-body.cw .bg{background:radial-gradient(circle at 30% 25%,#3d200a,#0d0602)}
 body.ev .bg{background:radial-gradient(circle at 50% 25%,#082f49,#020617)}
 body.ny .bg{background:radial-gradient(circle at 50% 25%,#062c22,#020d0a)}
 .stars{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 25px 35px,#fff,transparent),radial-gradient(2px 2px at 120px 150px,#7dd3fc,transparent);background-size:240px 240px;opacity:.7}
@@ -20,10 +19,7 @@ body.ny .bg{background:radial-gradient(circle at 50% 25%,#062c22,#020d0a)}
 @keyframes fl{to{transform:translateY(105vh) rotate(360deg)}}
 .top,.eb,.bx{position:relative;z-index:5;background:rgba(11,18,38,.92);border:1px solid rgba(125,211,252,.18);border-radius:12px;padding:7px 8px;flex-shrink:0}
 .row{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800}
-.sw,.br{display:flex;gap:5px;margin-top:5px}
-.wb{flex:1;padding:6px 2px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#94a3b8;font-size:11px;font-weight:800;cursor:pointer}
-.wb.act{background:linear-gradient(90deg,#0284c7,#6366f1);color:#fff;border-color:transparent}
-body.cw .wb.act{background:#d97706}
+.br{display:flex;gap:5px;margin-top:5px}
 .bdg{background:rgba(56,189,248,.2);color:#7dd3fc;padding:2px 7px;border-radius:7px;font-size:11px}
 .hb{background:rgba(255,255,255,.14);border:none;color:#fff;padding:4px 8px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer}
   .bar{width:100%;height:5px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;margin-top:5px}
@@ -96,13 +92,9 @@ body.cw .wb.act{background:#d97706}
       <button class="hb" id="oh">?</button>
     </div>
   </div>
-  <div class="sw">
-    <button class="wb act" id="ws">🌌 Космос</button>
-    <button class="wb" id="wc">🍪 Печеньки</button>
-  </div>
   <div class="bar"><div class="fil" id="xpf"></div></div>
   <div class="bal" id="bal">0</div>
-  <div class="sub" id="rd">Космос • Коллапс: +0%</div>
+  <div class="sub" id="rd">🌌 Космос • Коллапс: +0%</div>
 </div>
 
 <div id="evb" class="evb hide"></div>
@@ -132,7 +124,7 @@ body.cw .wb.act{background:#d97706}
 <div class="tab" id="t3" style="overflow-y:auto">
   <div class="bx">
     <div style="font-weight:800;color:#38bdf8">🌀 Гравитационный Коллапс</div>
-    <div class="sub" style="text-align:left;margin:4px 0 7px">Сброс обоих миров до 1 ур. за +25% к доходу и алмазы.</div>
+    <div class="sub" style="text-align:left;margin:4px 0 7px">Сброс прогресса до 1 ур. за +25% к доходу и алмазы.</div>
     <button class="btn" id="bpr" style="width:100%">🔒 Коллапс</button>
   </div>
   <div class="bx">
@@ -194,7 +186,7 @@ body.cw .wb.act{background:#d97706}
 </div>
 
 <div id="smod" class="mod hide"><div class="mbx"><h3 style="color:#38bdf8;margin-bottom:8px">🎛️ Настройки звука</h3><div class="sr"><button class="btn" id="btog" style="width:100%;background:#334155">▶️ Включить музыку</button></div><div class="sr"><label class="row"><span>🎶 Музыка</span><span id="bvt">50%</span></label><input type="range" id="bvol" min="0" max="100" value="50"></div><div class="sr"><label class="row"><span>🔊 Звуки</span><span id="svt">100%</span></label><input type="range" id="svol" min="0" max="100" value="100"></div><button class="btn" id="cs" style="width:100%">Закрыть</button></div></div>
-<div id="hmod" class="mod hide"><div class="mbx"><h3 style="color:#38bdf8;margin-bottom:6px">🚀 TapLab: TON 618</h3><p style="margin-bottom:6px">• <b>10 000 видов прокачки:</b> 5 ветвей по 2 000 узлов (до 20 уровня каждый, кнопка MAX ⚡).</p><p style="margin-bottom:6px">• <b>Промокоды:</b> вводи коды из Telegram-канала во вкладке «Квесты».</p><p style="margin-bottom:8px">• <b>Хардкор-энергия:</b> расход 5 ед. за клик, реген по 1 ед. раз в 5 сек. Весь прогресс сохраняется.</p><button class="btn" id="ch" style="width:100%">Понятно</button></div></div>
+<div id="hmod" class="mod hide"><div class="mbx"><h3 style="color:#38bdf8;margin-bottom:6px">🚀 TapLab: HARDCORE x15</h3><p style="margin-bottom:6px">• <b>Сложность x15:</b> все цены и требования опыта увеличены в 15 раз.</p><p style="margin-bottom:6px">• <b>Только Космос:</b> единый космический мир с 30 уровнями эволюции.</p><p style="margin-bottom:8px">• <b>Хардкор-энергия:</b> расход 5 ед. за клик, реген по 1 ед. раз в 5 сек.</p><button class="btn" id="ch" style="width:100%">Понятно</button></div></div>
 <script>
 window.onerror = function(msg, url, line) {
   var eb = document.getElementById('err-box');
@@ -207,10 +199,12 @@ if (tg) { tg.ready(); tg.expand(); }
 const CH = 'TapLab52_Bot';
 const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
 const USER_KEY_ID = tgUser && tgUser.id ? 'tg_' + tgUser.id : 'guest';
-const SK = 'taplab_permanent_save_' + USER_KEY_ID;
+const WIPE_VER = 'v16_hardcore';
+const SK = 'taplab_save_' + WIPE_VER + '_' + USER_KEY_ID;
 const DB_URL = '';
 const $ = id => document.getElementById(id);
 
+const DIFF_MULT = 15;
 const NODES_PER_BRANCH = 2000;
 const NODE_MAX_LV = 20;
 const BASE_PROMOS = { 'TAPLAB2026': 50, 'TON618': 100, 'BELARUS': 75 };
@@ -280,29 +274,36 @@ function cleanW(w) {
 }
 
 let st = {
-  uid: '', w: 'space', cr: 0, prs: 0, ri: 0, inv: [], usedPromos: [],
+  ver: WIPE_VER, uid: '', cr: 0, prs: 0, ri: 0, inv: [], usedPromos: [],
   dReset: Date.now() + 864e5, mReset: Date.now() + 2592e6,
   dp: { clk: 0, mas: 0, rid: 0 }, mp: { clk: 0, mas: 0, prs: 0 },
-  dClaimed: [], mClaimed: [], space: mkW(), cookie: mkW(),
+  dClaimed: [], mClaimed: [], space: mkW(),
   sfxVol: 100, bgmVol: 50, tSec: 0, vCnt: 0, logs: [], savedUser: ''
 };
+
+// Очистка старых ключей для полного сброса у всех
+try {
+  Object.keys(localStorage).forEach(k => {
+    if (k.startsWith('taplab_') && k !== SK) localStorage.removeItem(k);
+  });
+} catch (e) {}
 
 function mergeLoadedState(rawStr) {
   if (!rawStr) return false;
   try {
     const p = typeof rawStr === 'string' ? JSON.parse(rawStr) : rawStr;
-    if (!p || typeof p !== 'object') return false;
-    const curScore = (st.space.xp || 0) + (st.cookie.xp || 0) + (st.cr || 0) * 1000;
-    const newScore = ((p.space && p.space.xp) || 0) + ((p.cookie && p.cookie.xp) || 0) + (p.cr || 0) * 1000;
+    if (!p || typeof p !== 'object' || p.ver !== WIPE_VER) return false;
+    const curScore = (st.space.xp || 0) + (st.cr || 0) * 1000;
+    const newScore = ((p.space && p.space.xp) || 0) + (p.cr || 0) * 1000;
     if (newScore < curScore && curScore > 0) return false;
     st = Object.assign(st, p);
+    st.ver = WIPE_VER;
     st.cr = cleanNum(p.cr, 0);
     st.prs = cleanNum(p.prs, 0);
     st.ri = cleanNum(p.ri, 0);
     st.tSec = cleanNum(p.tSec, 0);
     st.vCnt = cleanNum(p.vCnt, 0);
     st.space = cleanW(p.space);
-    st.cookie = cleanW(p.cookie);
     if (!Array.isArray(st.inv)) st.inv = [];
     if (!Array.isArray(st.usedPromos)) st.usedPromos = [];
     if (!Array.isArray(st.dClaimed)) st.dClaimed = [];
@@ -313,11 +314,8 @@ function mergeLoadedState(rawStr) {
 }
 
 try {
-  const keys = [SK, 'taplab_permanent_save', 'taplab_hardcore_v14', 'taplab_hardcore_v13'];
-  for (const k of keys) {
-    const r = localStorage.getItem(k);
-    if (r) mergeLoadedState(r);
-  }
+  const r = localStorage.getItem(SK);
+  if (r) mergeLoadedState(r);
 } catch (e) {}
 
 if (tg && tg.CloudStorage) {
@@ -362,12 +360,12 @@ async function syncCloud(pull = false) {
   const base = DB_URL.replace(/\/$/, '');
   try {
     if (pull) {
-      const res = await fetch(`${base}/players.json`);
+      const res = await fetch(`${base}/players_${WIPE_VER}.json`);
       const data = await res.json();
       if (data && typeof data === 'object') {
         cloudPlayers = Object.values(data).filter(x => x && x.uid);
         const meCloud = data[st.uid];
-        if (meCloud && cleanNum(meCloud.xp, 0) > (st.space.xp + st.cookie.xp)) {
+        if (meCloud && cleanNum(meCloud.xp, 0) > st.space.xp) {
           st.space.xp = cleanNum(meCloud.xp, 0);
           st.space.b = Math.max(st.space.b, cleanNum(meCloud.xp, 0));
           st.space.rlv = calcLv(st.space.xp);
@@ -378,21 +376,21 @@ async function syncCloud(pull = false) {
     }
     const payload = {
       uid: st.uid, n: getPlayerName(),
-      rlv: Math.max(st.space.rlv, st.cookie.rlv),
-      xp: Math.floor(st.space.xp + st.cookie.xp),
+      rlv: st.space.rlv,
+      xp: Math.floor(st.space.xp),
       prs: st.prs, ts: Date.now()
     };
-    await fetch(`${base}/players/${st.uid}.json`, {
+    await fetch(`${base}/players_${WIPE_VER}/${st.uid}.json`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
     });
   } catch (e) {}
 }
 
 let em = 1, et = 0, ecd = 0, nyt = 0, nycd = 0, spn = 0, tickCnt = 0;
-const cur = () => st[st.w];
-const calcLv = xp => xp < 800 ? 1 : Math.min(30, Math.floor(Math.log(xp / 400) / Math.log(1.65)) + 2);
-const lvReq = lv => lv <= 1 ? 0 : Math.floor(400 * Math.pow(1.65, lv - 2));
-const pendCr = () => Math.max(10, Math.floor((st.space.rlv + st.cookie.rlv) * 2.5));
+const cur = () => st.space;
+const calcLv = xp => xp < (800 * DIFF_MULT) ? 1 : Math.min(30, Math.floor(Math.log(xp / (400 * DIFF_MULT)) / Math.log(1.65)) + 2);
+const lvReq = lv => lv <= 1 ? 0 : Math.floor(400 * DIFF_MULT * Math.pow(1.65, lv - 2));
+const pendCr = () => Math.max(10, Math.floor(st.space.rlv * 5));
 
 function stats() {
   const s = cur();
@@ -417,7 +415,7 @@ function stats() {
     crit,
     prsBonus: st.prs * 25
   };
-}
+        }
   let ac = null, bon = false, bgmInt = null;
 function ea() { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); }
 function snd(t) {
@@ -465,7 +463,7 @@ const fx = (e, c) => {
   el.textContent = c;
   el.style.left = (e.clientX - 18) + 'px';
   el.style.top = (e.clientY - 22) + 'px';
-  el.style.color = st.w === 'cookie' ? '#fbbf24' : '#38bdf8';
+  el.style.color = '#38bdf8';
   $('fx').appendChild(el);
   setTimeout(() => el.remove(), 700);
 };
@@ -488,7 +486,7 @@ const BI = [
   { ic: '🌌', n: 'Множ.', e: i => `+${(i + 1) * 15}%` }
 ];
 
-const nodeCost = (b, i, lv) => Math.floor((20 + b * 10) * Math.pow(1.85, i) * Math.pow(1.35, lv));
+const nodeCost = (b, i, lv) => Math.floor((20 + b * 10) * DIFF_MULT * Math.pow(1.85, i) * Math.pow(1.35, lv));
 
 window.buyNode = (b, i, maxMode = false) => {
   const s = cur(), key = `${b}_${i}`;
@@ -506,7 +504,7 @@ window.buyNode = (b, i, maxMode = false) => {
 
 function renderTree() {
   const s = cur();
-  $('sic').textContent = st.w === 'space' ? R[s.rlv - 1][0] : '🍪';
+  $('sic').textContent = R[s.rlv - 1][0];
   let totalLv = 0;
   Object.values(s.up).forEach(v => totalLv += v);
   $('stl').textContent = `Прокачано уровней: ${totalLv} / ${NODES_PER_BRANCH * 5 * NODE_MAX_LV}`;
@@ -534,12 +532,12 @@ function renderTree() {
 }
 
 function rTop() {
-  const myXp = Math.floor(st.space.xp + st.cookie.xp);
-  const myLv = Math.max(st.space.rlv, st.cookie.rlv);
+  const myXp = Math.floor(st.space.xp);
+  const myLv = st.space.rlv;
   const baseBots = [
-    { uid: 'b1', n: '@astro_king', rlv: 24, xp: 1450000, prs: 4 },
-    { uid: 'b2', n: '@ton618_lord', rlv: 19, xp: 420000, prs: 2 },
-    { uid: 'b3', n: '@nebula_star', rlv: 14, xp: 85000, prs: 1 }
+    { uid: 'b1', n: '@astro_king', rlv: 18, xp: 4500000, prs: 2 },
+    { uid: 'b2', n: '@ton618_lord', rlv: 14, xp: 1200000, prs: 1 },
+    { uid: 'b3', n: '@nebula_star', rlv: 10, xp: 350000, prs: 0 }
   ];
   const map = new Map();
   [...baseBots, ...cloudPlayers].forEach(p => map.set(p.uid, p));
@@ -551,7 +549,7 @@ function rTop() {
   $('vis-list').innerHTML = st.logs.slice(0, 10).map(l =>
     `<div class="it"><span>${l.who} • ${l.at}</span><span>${fDur(l.sec)}</span></div>`
   ).join('');
-}
+  }
   function ui() {
   const now = Date.now();
   if (now > st.dReset) { st.dReset = now + 864e5; st.dp = { clk: 0, mas: 0, rid: 0 }; st.dClaimed = []; }
@@ -560,21 +558,19 @@ function rTop() {
   const s = cur(), stt = stats();
   if (s.en > stt.maxEn) s.en = stt.maxEn;
 
-  document.body.className = (st.w === 'cookie' ? 'cw ' : '') + (nyt > 0 ? 'ny' : (et > 0 ? 'ev' : ''));
-  $('ws').classList.toggle('act', st.w === 'space');
-  $('wc').classList.toggle('act', st.w === 'cookie');
+  document.body.className = nyt > 0 ? 'ny' : (et > 0 ? 'ev' : '');
 
   const rk = R[s.rlv - 1] || R[0];
   $('rk').textContent = `${rk[0]} Ур. ${s.rlv}/30: ${rk[1]}`;
   $('cr').textContent = Math.floor(st.cr).toLocaleString('ru-RU');
-  $('obj').textContent = st.w === 'space' ? rk[0] : '🍪';
+  $('obj').textContent = rk[0];
 
   const curReq = lvReq(s.rlv), nextReq = s.rlv < 30 ? lvReq(s.rlv + 1) : curReq + 1;
   const pct = s.rlv >= 30 ? 100 : Math.min(100, Math.max(0, ((s.xp - curReq) / (nextReq - curReq)) * 100));
   $('xpf').style.width = pct + '%';
 
   $('bal').textContent = Math.floor(s.b).toLocaleString('ru-RU');
-  $('rd').textContent = `${st.w === 'space' ? 'Космос' : 'Печеньки'} • Коллапс: +${stt.prsBonus}% • +${stt.tap}/клик`;
+  $('rd').textContent = `🌌 Космос • Коллапс: +${stt.prsBonus}% • +${stt.tap}/клик`;
 
   $('ecost').textContent = '-' + CLICK_ENERGY_COST;
   $('en').textContent = `${Math.floor(s.en)} / ${stt.maxEn} (+${stt.reg}/${REGEN_INTERVAL_SEC}с)`;
@@ -588,8 +584,8 @@ function rTop() {
   else if (et > 0) { evb.className = 'evb'; evb.textContent = `❄️ АКТИВЕН ШТОРМ x2 (${et}с)`; }
   else { evb.className = 'evb hide'; }
 
-  const canPrs = st.space.rlv >= 10 || st.cookie.rlv >= 10;
-  $('bpr').textContent = canPrs ? `🌀 Коллапс (+${pendCr()} 💎 и +25%)` : '🔒 Нужен 10 ур. в любом мире';
+  const canPrs = st.space.rlv >= 10;
+  $('bpr').textContent = canPrs ? `🌀 Коллапс (+${pendCr()} 💎 и +25%)` : '🔒 Нужен 10 ур. эволюции';
 
   $('ginv').innerHTML = st.inv.length ? st.inv.map((g, idx) =>
     `<div class="it"><span>${g.ic} <b>${g.n}</b> (${g.st})</span><button class="hb" style="background:#059669" onclick="claimGift(${idx})">Вывести</button></div>`
@@ -663,10 +659,10 @@ window.cq = (t, id) => {
 };
 
 $('bpr').onclick = () => {
-  if (st.space.rlv < 10 && st.cookie.rlv < 10) return;
+  if (st.space.rlv < 10) return;
   const rew = pendCr();
   st.cr += rew; st.prs++; st.mp.prs = (st.mp.prs || 0) + 1;
-  st.space = mkW(); st.cookie = mkW();
+  st.space = mkW();
   snd('up'); save(); ui();
 };
 
@@ -696,7 +692,6 @@ $('rs').onclick = () => {
   }
 };
 
-// Клик по сфере: списывает ровно 5 энергии за 1 нажатие
 $('tap').addEventListener('pointerdown', e => {
   const s = cur(), stt = stats();
   if (s.en < CLICK_ENERGY_COST) {
@@ -717,8 +712,6 @@ $('tap').addEventListener('pointerdown', e => {
   save(); ui();
 });
 
-$('ws').onclick = () => { st.w = 'space'; save(); ui(); };
-$('wc').onclick = () => { st.w = 'cookie'; save(); ui(); };
 $('go-ch').onclick = () => { if (tg) tg.openTelegramLink('https://t.me' + CH); else window.open('https://t.me' + CH, '_blank'); };
 $('os').onclick = () => $('smod').classList.remove('hide');
 $('cs').onclick = () => $('smod').classList.add('hide');
@@ -754,12 +747,8 @@ setInterval(() => {
   if (et > 0) et--; else if (ecd > 0) ecd--;
   if (nyt > 0) nyt--; else if (nycd > 0) nycd--;
   if (tickCnt % REGEN_INTERVAL_SEC === 0) {
-    ['space', 'cookie'].forEach(k => {
-      const prev = st.w; st.w = k;
-      const stt = stats();
-      st.w = prev;
-      if (st[k].en < stt.maxEn) st[k].en = Math.min(stt.maxEn, st[k].en + stt.reg);
-    });
+    const stt = stats();
+    if (st.space.en < stt.maxEn) st.space.en = Math.min(stt.maxEn, st.space.en + stt.reg);
   }
   if (tickCnt % 10 === 0) save();
   ui();
