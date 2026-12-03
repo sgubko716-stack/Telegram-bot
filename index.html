@@ -413,7 +413,7 @@ function stats() {
     crit,
     prsBonus: st.prs * 25
   };
-  }
+}
   let ac = null, bon = false, bgmInt = null;
 function ea() { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); }
 function snd(t) {
@@ -528,56 +528,26 @@ function renderTree() {
     return `<div class="bc b${b}"><div class="bh">${br.ic} ${br.n}</div>${nodesHtml}</div>`;
   }).join('');
 }
-function ui() {
-  const now = Date.now();
-  if (now > st.dReset) { st.dReset = now + 864e5; st.dp = { clk: 0, mas: 0, rid: 0 }; st.dClaimed = []; }
-  if (now > st.mReset) { st.mReset = now + 2592e6; st.mp = { clk: 0, mas: 0, prs: 0 }; st.mClaimed = []; }
 
-  const s = cur(), stt = stats();
-  if (s.en > stt.maxEn) s.en = stt.maxEn;
-
-  document.body.className = nyt > 0 ? 'ny' : (et > 0 ? 'ev' : '');
-
-  const rk = R[s.rlv - 1] || R[0];
-  $('rk').textContent = `${rk[0]} Ур. ${s.rlv}/30: ${rk[1]}`;
-  $('cr').textContent = Math.floor(st.cr).toLocaleString('ru-RU');
-  $('obj').textContent = rk[0];
-
-  const curReq = lvReq(s.rlv), nextReq = s.rlv < 30 ? lvReq(s.rlv + 1) : curReq + 1;
-  const pct = s.rlv >= 30 ? 100 : Math.min(100, Math.max(0, ((s.xp - curReq) / (nextReq - curReq)) * 100));
-  $('xpf').style.width = pct + '%';
-
-  $('bal').textContent = Math.floor(s.b).toLocaleString('ru-RU');
-  $('rd').textContent = `🌌 Космос • Коллапс: +${stt.prsBonus}% • +${stt.tap}/клик`;
-
-  $('ecost').textContent = '-' + CLICK_ENERGY_COST;
-  $('en').textContent = `${Math.floor(s.en)} / ${stt.maxEn} (+${stt.reg}/${REGEN_INTERVAL_SEC}с)`;
-  $('enf').style.width = Math.min(100, (s.en / stt.maxEn) * 100) + '%';
-
-  $('bev').textContent = et > 0 ? `❄️ Шторм (${et}с)` : (ecd > 0 ? `❄️ КД ${ecd}с` : '❄️ Шторм x2');
-  $('bny').textContent = nyt > 0 ? `🎄 Сверхновая (${nyt}с)` : (nycd > 0 ? `🎄 КД ${nycd}с` : '🎄 Сверхновая x3');
-
-  const evb = $('evb');
-  if (nyt > 0) { evb.className = 'evb ny'; evb.textContent = `🎄 АКТИВНА СВЕРХНОВАЯ x3 (${nyt}с)`; }
-  else if (et > 0) { evb.className = 'evb'; evb.textContent = `❄️ АКТИВЕН ШТОРМ x2 (${et}с)`; }
-  else { evb.className = 'evb hide'; }
-
-  const canPrs = st.space.rlv >= 10;
-  $('bpr').textContent = canPrs ? `🌀 Коллапс (+${pendCr()} 💎 и +25%)` : '🔒 Нужен 10 ур. эволюции';
-
-  $('ginv').innerHTML = st.inv.length ? st.inv.map((g, idx) =>
-    `<div class="it"><span>${g.ic} <b>${g.n}</b> (${g.st})</span><button class="hb" style="background:#059669" onclick="claimGift(${idx})">Вывести</button></div>`
-  ).join('') : '<div class="sub">Инвентарь пуст. Крути рулетку!</div>';
-
-  $('rc').textContent = st.ri;
-  $('rq').textContent = RD[st.ri % RD.length].q;
-  $('dtm').textContent = fTime(st.dReset - now);
-  $('mtm').textContent = fTime(st.mReset - now);
-
-  $('dql').innerHTML = DQ.map(q => {
-    const v = Math.min(q.g, st.dp[q.k] || 0), done = st.dClaimed.includes(q.id);
-    return `<div class="it"><span>${q.t} (${Math.floor(v)}/${q.g})</span>${done ? '✅' : (v >= q.g ? `<button class="hb" style="background:#eab308;color:#000" onclick="cq('d','${q.id}')">+${q.r} 💎</button>` : `+${q.r} 💎`)}</div>`;
-  }).join('');
+function rTop() {
+  const myXp = Math.floor(st.space.xp);
+  const myLv = st.space.rlv;
+  const baseBots = [
+    { uid: 'b1', n: '@astro_king', rlv: 18, xp: 4500000, prs: 2 },
+    { uid: 'b2', n: '@ton618_lord', rlv: 14, xp: 1200000, prs: 1 },
+    { uid: 'b3', n: '@nebula_star', rlv: 10, xp: 350000, prs: 0 }
+  ];
+  const map = new Map();
+  [...baseBots, ...cloudPlayers].forEach(p => map.set(p.uid, p));
+  map.set(st.uid, { uid: st.uid, n: getPlayerName() + ' (Вы)', rlv: myLv, xp: myXp, prs: st.prs, me: true });
+  const list = Array.from(map.values()).sort((a, b) => b.xp - a.xp).slice(0, 15);
+  $('lb-list').innerHTML = list.map((p, idx) =>
+    `<div class="it ${p.me ? 'me' : ''}"><span><b>#${idx + 1}</b> ${p.n} (Ур.${p.rlv})</span><b>${Math.floor(p.xp).toLocaleString('ru-RU')} XP</b></div>`
+  ).join('');
+  $('vis-list').innerHTML = st.logs.slice(0, 10).map(l =>
+    `<div class="it"><span>${l.who} • ${l.at}</span><span>${fDur(l.sec)}</span></div>`
+  ).join('');
+}
   function ui() {
   const now = Date.now();
   if (now > st.dReset) { st.dReset = now + 864e5; st.dp = { clk: 0, mas: 0, rid: 0 }; st.dClaimed = []; }
