@@ -578,6 +578,56 @@ function ui() {
     const v = Math.min(q.g, st.dp[q.k] || 0), done = st.dClaimed.includes(q.id);
     return `<div class="it"><span>${q.t} (${Math.floor(v)}/${q.g})</span>${done ? '✅' : (v >= q.g ? `<button class="hb" style="background:#eab308;color:#000" onclick="cq('d','${q.id}')">+${q.r} 💎</button>` : `+${q.r} 💎`)}</div>`;
   }).join('');
+  function ui() {
+  const now = Date.now();
+  if (now > st.dReset) { st.dReset = now + 864e5; st.dp = { clk: 0, mas: 0, rid: 0 }; st.dClaimed = []; }
+  if (now > st.mReset) { st.mReset = now + 2592e6; st.mp = { clk: 0, mas: 0, prs: 0 }; st.mClaimed = []; }
+
+  const s = cur(), stt = stats();
+  if (s.en > stt.maxEn) s.en = stt.maxEn;
+
+  document.body.className = nyt > 0 ? 'ny' : (et > 0 ? 'ev' : '');
+
+  const rk = R[s.rlv - 1] || R[0];
+  $('rk').textContent = `${rk[0]} Ур. ${s.rlv}/30: ${rk[1]}`;
+  $('cr').textContent = Math.floor(st.cr).toLocaleString('ru-RU');
+  $('obj').textContent = rk[0];
+
+  const curReq = lvReq(s.rlv), nextReq = s.rlv < 30 ? lvReq(s.rlv + 1) : curReq + 1;
+  const pct = s.rlv >= 30 ? 100 : Math.min(100, Math.max(0, ((s.xp - curReq) / (nextReq - curReq)) * 100));
+  $('xpf').style.width = pct + '%';
+
+  $('bal').textContent = Math.floor(s.b).toLocaleString('ru-RU');
+  $('rd').textContent = `🌌 Космос • Коллапс: +${stt.prsBonus}% • +${stt.tap}/клик`;
+
+  $('ecost').textContent = '-' + CLICK_ENERGY_COST;
+  $('en').textContent = `${Math.floor(s.en)} / ${stt.maxEn} (+${stt.reg}/${REGEN_INTERVAL_SEC}с)`;
+  $('enf').style.width = Math.min(100, (s.en / stt.maxEn) * 100) + '%';
+
+  $('bev').textContent = et > 0 ? `❄️ Шторм (${et}с)` : (ecd > 0 ? `❄️ КД ${ecd}с` : '❄️ Шторм x2');
+  $('bny').textContent = nyt > 0 ? `🎄 Сверхновая (${nyt}с)` : (nycd > 0 ? `🎄 КД ${nycd}с` : '🎄 Сверхновая x3');
+
+  const evb = $('evb');
+  if (nyt > 0) { evb.className = 'evb ny'; evb.textContent = `🎄 АКТИВНА СВЕРХНОВАЯ x3 (${nyt}с)`; }
+  else if (et > 0) { evb.className = 'evb'; evb.textContent = `❄️ АКТИВЕН ШТОРМ x2 (${et}с)`; }
+  else { evb.className = 'evb hide'; }
+
+  const canPrs = st.space.rlv >= 10;
+  $('bpr').textContent = canPrs ? `🌀 Коллапс (+${pendCr()} 💎 и +25%)` : '🔒 Нужен 10 ур. эволюции';
+
+  $('ginv').innerHTML = st.inv.length ? st.inv.map((g, idx) =>
+    `<div class="it"><span>${g.ic} <b>${g.n}</b> (${g.st})</span><button class="hb" style="background:#059669" onclick="claimGift(${idx})">Вывести</button></div>`
+  ).join('') : '<div class="sub">Инвентарь пуст. Крути рулетку!</div>';
+
+  $('rc').textContent = st.ri;
+  $('rq').textContent = RD[st.ri % RD.length].q;
+  $('dtm').textContent = fTime(st.dReset - now);
+  $('mtm').textContent = fTime(st.mReset - now);
+
+  $('dql').innerHTML = DQ.map(q => {
+    const v = Math.min(q.g, st.dp[q.k] || 0), done = st.dClaimed.includes(q.id);
+    return `<div class="it"><span>${q.t} (${Math.floor(v)}/${q.g})</span>${done ? '✅' : (v >= q.g ? `<button class="hb" style="background:#eab308;color:#000" onclick="cq('d','${q.id}')">+${q.r} 💎</button>` : `+${q.r} 💎`)}</div>`;
+  }).join('');
 
   $('mql').innerHTML = MQ.map(q => {
     const v = Math.min(q.g, st.mp[q.k] || 0), done = st.mClaimed.includes(q.id);
@@ -624,7 +674,6 @@ $('bsp').onclick = () => {
 window.claimGift = idx => {
   const u = $('stu').value.trim();
   if (!u) { $('rlr').textContent = 'Введи свой @username в Telegram!'; return; }
-  const g = st.inv[idx];
   st.inv.splice(idx, 1); save(); ui();
 };
 
@@ -706,16 +755,7 @@ document.querySelectorAll('.nb').forEach(b => b.onclick = () => {
 });
 
 let adBusy = false;
-$('bad').onclick = () => {
-  if (adBusy) return;
-  const btn = $('bad');
-  if (!window.Adsgram) {
-    btn.textContent = '⚠️ Скрипт не загружен';
-    setTimeout(() => { btn.textContent = '🎬 +5 💎'; }, 2000);
-    return;
-  }
-  adBusy = true;
-  btn.textContent = '⏳ Загрузка...';
+function runAdsgram(btn) {
   try {
     const ctrl = window.Adsgram.init({ blockId: String(ADSGRAM_BLOCK_ID) });
     ctrl.show().then(() => {
@@ -732,8 +772,28 @@ $('bad').onclick = () => {
     });
   } catch (e) {
     adBusy = false;
-    btn.textContent = '⚠️ Ошибка блока';
+    btn.textContent = '⚠️ Ошибка ID';
     setTimeout(() => { btn.textContent = '🎬 +5 💎'; }, 2000);
+  }
+}
+
+$('bad').onclick = () => {
+  if (adBusy) return;
+  const btn = $('bad');
+  adBusy = true;
+  btn.textContent = '⏳ Загрузка...';
+  if (window.Adsgram) {
+    runAdsgram(btn);
+  } else {
+    const sc = document.createElement('script');
+    sc.src = 'https://adsgram.ai' + Date.now();
+    sc.onload = () => runAdsgram(btn);
+    sc.onerror = () => {
+      adBusy = false;
+      btn.textContent = '⚠️ Нет сети Ad';
+      setTimeout(() => { btn.textContent = '🎬 +5 💎'; }, 2000);
+    };
+    document.head.appendChild(sc);
   }
 };
 
