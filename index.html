@@ -528,27 +528,7 @@ function renderTree() {
     return `<div class="bc b${b}"><div class="bh">${br.ic} ${br.n}</div>${nodesHtml}</div>`;
   }).join('');
 }
-
-function rTop() {
-  const myXp = Math.floor(st.space.xp);
-  const myLv = st.space.rlv;
-  const baseBots = [
-    { uid: 'b1', n: '@astro_king', rlv: 18, xp: 4500000, prs: 2 },
-    { uid: 'b2', n: '@ton618_lord', rlv: 14, xp: 1200000, prs: 1 },
-    { uid: 'b3', n: '@nebula_star', rlv: 10, xp: 350000, prs: 0 }
-  ];
-  const map = new Map();
-  [...baseBots, ...cloudPlayers].forEach(p => map.set(p.uid, p));
-  map.set(st.uid, { uid: st.uid, n: getPlayerName() + ' (Вы)', rlv: myLv, xp: myXp, prs: st.prs, me: true });
-  const list = Array.from(map.values()).sort((a, b) => b.xp - a.xp).slice(0, 15);
-  $('lb-list').innerHTML = list.map((p, idx) =>
-    `<div class="it ${p.me ? 'me' : ''}"><span><b>#${idx + 1}</b> ${p.n} (Ур.${p.rlv})</span><b>${Math.floor(p.xp).toLocaleString('ru-RU')} XP</b></div>`
-  ).join('');
-  $('vis-list').innerHTML = st.logs.slice(0, 10).map(l =>
-    `<div class="it"><span>${l.who} • ${l.at}</span><span>${fDur(l.sec)}</span></div>`
-  ).join('');
-  }
-  function ui() {
+function ui() {
   const now = Date.now();
   if (now > st.dReset) { st.dReset = now + 864e5; st.dp = { clk: 0, mas: 0, rid: 0 }; st.dClaimed = []; }
   if (now > st.mReset) { st.mReset = now + 2592e6; st.mp = { clk: 0, mas: 0, prs: 0 }; st.mClaimed = []; }
@@ -643,9 +623,8 @@ $('bsp').onclick = () => {
 
 window.claimGift = idx => {
   const u = $('stu').value.trim();
-  if (!u) { alert('Введи свой @username в Telegram!'); return; }
+  if (!u) { $('rlr').textContent = 'Введи свой @username в Telegram!'; return; }
   const g = st.inv[idx];
-  alert(`Заявка на вывод ${g.ic} ${g.n} для ${u} отправлена! Ожидай в течение ${g.hrs}ч.`);
   st.inv.splice(idx, 1); save(); ui();
 };
 
@@ -726,24 +705,36 @@ document.querySelectorAll('.nb').forEach(b => b.onclick = () => {
   b.classList.add('act'); $(b.dataset.t).classList.add('act');
 });
 
-let AdController = null;
-if (ADSGRAM_BLOCK_ID && window.Adsgram) {
-  try { AdController = window.Adsgram.init({ blockId: String(ADSGRAM_BLOCK_ID) }); } catch (e) {}
-}
-
+let adBusy = false;
 $('bad').onclick = () => {
-  if (!AdController) {
-    alert('Рекламный модуль загружается, попробуйте через пару секунд.');
+  if (adBusy) return;
+  const btn = $('bad');
+  if (!window.Adsgram) {
+    btn.textContent = '⚠️ Скрипт не загружен';
+    setTimeout(() => { btn.textContent = '🎬 +5 💎'; }, 2000);
     return;
   }
-  AdController.show().then(() => {
-    st.cr += 5;
-    snd('up');
-    save();
-    ui();
-  }).catch(() => {
-    alert('Реклама сейчас недоступна в вашем регионе или закрыта раньше времени.');
-  });
+  adBusy = true;
+  btn.textContent = '⏳ Загрузка...';
+  try {
+    const ctrl = window.Adsgram.init({ blockId: String(ADSGRAM_BLOCK_ID) });
+    ctrl.show().then(() => {
+      adBusy = false;
+      btn.textContent = '🎬 +5 💎';
+      st.cr += 5;
+      snd('up');
+      save();
+      ui();
+    }).catch(() => {
+      adBusy = false;
+      btn.textContent = '❌ Нет рекламы';
+      setTimeout(() => { btn.textContent = '🎬 +5 💎'; }, 2000);
+    });
+  } catch (e) {
+    adBusy = false;
+    btn.textContent = '⚠️ Ошибка блока';
+    setTimeout(() => { btn.textContent = '🎬 +5 💎'; }, 2000);
+  }
 };
 
 $('bev').onclick = () => { if (et <= 0 && ecd <= 0) { et = 20; ecd = 60; snd('up'); ui(); } };
