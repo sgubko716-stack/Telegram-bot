@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Star Vault Mini App</title>
+    
+    <!-- Telegram WebApp SDK -->
+    <script src="https://telegram.org"></script>
+    
+    <!-- SDK рекламных сетей -->
+    <script src="https://adsgram.ai"></script>
+    <!-- Для RichGrams раскомментируйте строку ниже: -->
+    <!-- <script src="https://richinfo.co"></script> -->
+
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent: #38bdf8;
+            --gold: #fbbf24;
+            --danger: #ef4444;
+            --success: #22c55e;
+        }
+        body {
+            margin: 0;
+            padding: 16px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+        }
+        .header {
+            width: 100%;
+            max-width: 340px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 12px 16px;
+            border-radius: 16px;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+        }
+        .balance-box { display: flex; gap: 15px; font-weight: bold; font-size: 16px; }
+        .stars { color: var(--gold); }
+        .gems { color: var(--accent); }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 340px;
+            margin-bottom: 20px;
+        }
+        .cell {
+            aspect-ratio: 1;
+            background: var(--card-bg);
+            border: 2px solid #334155;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+        }
+        .cell:active { transform: scale(0.95); }
+        .cell.opened { background: #0f172a; cursor: default; }
+        .controls { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 10px; }
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        button:active { opacity: 0.8; }
+        .btn-ad { background: var(--accent); color: #000; }
+        .btn-withdraw { background: var(--gold); color: #000; }
+        .btn-reset { background: var(--success); color: #fff; }
+        .status { text-align: center; min-height: 24px; margin-bottom: 10px; color: #94a3b8; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div id="username">Игрок</div>
+        <div class="balance-box">
+            <span class="gems">💎 <span id="gems-count">0</span></span>
+            <span class="stars">⭐️ <span id="stars-count">0</span></span>
+        </div>
+    </div>
+
+    <div class="status" id="status-text">Открывай ячейки, избегай 💣!</div>
+
+    <div class="grid" id="game-grid"></div>
+
+    <div class="controls">
+        <button class="btn-reset" id="btn-new-game" onclick="initGame()" style="display:none;">Играть снова</button>
+        <button class="btn-ad" onclick="watchAdForBonus()">🎬 Смотреть рекламу (+50 💎)</button>
+        <button class="btn-withdraw" onclick="requestWithdraw()">⭐️ Обменять 1000 💎 на 10 ⭐️ и вывести</button>
+    </div>
+
+    <script>
+        const AD_CONFIG = {
+            activeNetwork: 'ADSGRAM', // Варианты: 'ADSGRAM', 'RICHGRAMS', 'TEST'
+            adsgramBlockId: "ВАШ_BLOCK_ID", // Замените на ваш ID блока из Adsgram
+            rewardAmount: 50
+        };
+
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.ready();
+
+        if (tg.initDataUnsafe?.user) {
+            document.getElementById('username').innerText = tg.initDataUnsafe.user.first_name;
+        }
+
+        let gems = parseInt(localStorage.getItem('gems')) || 100;
+        let stars = parseInt(localStorage.getItem('stars')) || 0;
+        let bombIndex = -1;
+        let gameOver = false;
+
+        updateUI();
+        initGame();
+
+        function updateUI() {
+            document.getElementById('gems-count').innerText = gems;
+            document.getElementById('stars-count').innerText = stars;
+            localStorage.setItem('gems', gems);
+            localStorage.setItem('stars', stars);
+        }
+
+        function initGame() {
+            const grid = document.getElementById('game-grid');
+            grid.innerHTML = '';
+            document.getElementById('btn-new-game').style.display = 'none';
+            document.getElementById('status-text').innerText = 'Выбери ячейку! Внутри 💎 или 💣';
+            gameOver = false;
+            bombIndex = Math.floor(Math.random() * 9);
+
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.innerText = '❓';
+                cell.onclick = () => openCell(i, cell);
+                grid.appendChild(cell);
+            }
+        }
+        function openCell(index, cellElement) {
+            if (gameOver || cellElement.classList.contains('opened')) return;
+            
+            cellElement.classList.add('opened');
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+
+            if (index === bombIndex) {
+                cellElement.innerText = '💣';
+                cellElement.style.borderColor = 'var(--danger)';
+                document.getElementById('status-text').innerText = 'Бум! Попробуй еще раз или возьми бонус за рекламу.';
+                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+                gameOver = true;
+                document.getElementById('btn-new-game').style.display = 'block';
+            } else {
+                const reward = Math.floor(Math.random() * 15) + 5;
+                gems += reward;
+                cellElement.innerText = '💎';
+                cellElement.style.borderColor = 'var(--success)';
+                document.getElementById('status-text').innerText = `Найдено +${reward} 💎!`;
+                updateUI();
+            }
+        }
+
+        function watchAdForBonus() {
+            const onSuccess = (amount) => {
+                gems += amount;
+                updateUI();
+                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+                tg.showAlert(`Спасибо за просмотр! Начислено +${amount} 💎`);
+            };
+
+            if (AD_CONFIG.activeNetwork === 'ADSGRAM') {
+                const AdController = window.Adsgram?.init({ blockId: AD_CONFIG.adsgramBlockId });
+                if (AdController) {
+                    AdController.show()
+                        .then(() => onSuccess(AD_CONFIG.rewardAmount))
+                        .catch(() => tg.showAlert('Реклама не загрузилась или была закрыта до конца.'));
+                } else {
+                    tg.showAlert('Ошибка: SDK Adsgram не найден или не указан Block ID.');
+                }
+            } 
+            else if (AD_CONFIG.activeNetwork === 'RICHGRAMS') {
+                if (window.TelegramAdsController) {
+                    window.TelegramAdsController.triggerInterstitialBanner()
+                        .then(() => onSuccess(AD_CONFIG.rewardAmount))
+                        .catch(() => tg.showAlert('Ошибка показа рекламы RichGrams.'));
+                } else {
+                    tg.showAlert('Ошибка: SDK RichGrams не подключен в <head>.');
+                }
+            } 
+            else if (AD_CONFIG.activeNetwork === 'TEST') {
+                onSuccess(AD_CONFIG.rewardAmount);
+            }
+        }
+
+        function requestWithdraw() {
+            const rate = 1000;
+            if (gems < rate) {
+                tg.showAlert(`Недостаточно кристаллов! Нужно минимум ${rate} 💎.`);
+                return;
+            }
+
+            gems -= rate;
+            stars += 10;
+            updateUI();
+
+            tg.showConfirm('Заявка на вывод 10 ⭐️ создана! Отправить запрос?', (confirmed) => {
+                if (confirmed) {
+                    tg.showAlert('Заявка принята! Ожидайте начисления звёзд.');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
